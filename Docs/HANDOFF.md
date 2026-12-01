@@ -1,0 +1,142 @@
+# Night Shift 交接文档
+
+更新于 2026-12-01。交接对象：Codex（接手全部代码和前端工作）。
+
+## 1. 项目概况
+
+| 项目 | 内容 |
+| --- | --- |
+| 游戏 | **Night Shift**：2D 俯视角像素风波次生存。主角 Kestrel 是夜班保安，用会留在地上、可一键召回的飞刃战斗，守住仓库 10 波直到天亮 |
+| 课程 | UCSC CMPM 125。Module 1 单人 Gameplay Project（截止 2026-11-04）；之后是与 **Weichen Sun** 组队的 5 周团队项目 |
+| 引擎 | Unity **6000.6.4f1**，2D，内置渲染管线，**旧版 Input Manager**（`activeInputHandler: 0`） |
+| 路径 | `F:\UCSC\CMPM125\GameplayProject1` |
+| 仓库 | `https://github.com/KIRIKOMEOW/CMPM125-TeamProject`，分支 `main`，本地与远端一致 |
+| 唯一场景 | `Assets/Scenes/NightShift.unity`（作业要求所有功能在同一场景） |
+| 包 | `com.unity.ugui` 2.6.0、`com.unity.2d.pixel-perfect` 6.0.0、MCP for Unity（git 包，用于 AI 操作编辑器） |
+
+策划案：`Docs/DesignDoc.md`（数值以它为准）。所有接口与预制体配置：`Docs/API.md`。
+
+## 2. 当前状态
+
+### 提交记录（全部在 2026-11-03）
+
+| 提交 | 内容 |
+| --- | --- |
+| 26fe065 | 初始 Unity 项目、策划案、后端提示词 |
+| 166ae28 → 29b4cdd | 后端 M1–M5 及每轮审查修复（GPT 写，Claude 审查） |
+| 7ff35a5 | 前端：一键搭建脚本、场景、预制体、生成的像素图和音效、UI |
+| c558660 | 修复：按钮收不到点击 |
+| 483296b | UI 重新设计（控制台风格）、5 页教学、第一波分步提示、EN / 中文切换 |
+
+之后没有代码提交。
+
+### 已完成
+
+- **玩法：** 移动、鼠标瞄准、左键投刃（5 把，穿透，落地或钉墙）、E/空格回收（4 秒冷却，回程伤害，3 次命中定身 1 秒）、解锁后右键扇形投 3 把。
+- **敌人：** Rusher（追击）、Guard Bot（射线视线 + 巡逻/追击/攻击/搜索状态机，5 秒未见玩家会主动调查）、Brute（蓄力冲锋）。
+- **系统：** 10 波预算刷怪（离玩家 ≥8 单位）、自适应掉落（低血多掉血包、无伤下一波金币 ×1.5）、商店 6 种升级、可推木箱、连锁爆炸油桶。
+- **范式：** 单例管理器、对象池、协程、C# 事件驱动的只读 HUD。
+- **手感：** 震屏、命中停顿、闪白、击退、无敌帧、像素粒子、刃拖尾；F1 开关手感效果（录视频对比用）。
+- **UI：** 主菜单、设置、教学、暂停、商店、Game Over、胜利、HUD；F2 调试显示（刷怪点和敌人状态标签）。
+- **语言：** English / 中文，默认英文，存在 PlayerPrefs `NightShift.Language`。
+
+### 验证情况（重要）
+
+| 项目 | 状态 |
+| --- | --- |
+| 编译 | 483296b 时 Unity Console 0 错误 0 警告 |
+| 后端自动验证 M1–M5（`Assets/Scripts/Core/Editor/M*Verification.cs`） | **最终代码上从未跑过**。只有早期 M1 版本跑通过 |
+| UI 布局 | 中英文所有界面都离屏渲染检查过，文字不超框 |
+| 实际试玩 | 记录里只确认到"能进第 1 波、第一批敌人刷出"。完整 10 波、商店、胜负、重开流程**没有试玩记录**，需要向用户确认 |
+| Windows 构建 | `NightShift_Windows_x64.zip` 于 11-04 20:20 生成，**未进 git**。Module 1 视频与提交情况没有记录，需要向用户确认 |
+
+## 3. 代码结构
+
+```
+Assets/Scripts/
+  Core/          GameManager, GameEvents, GameState, PoolManager, AudioManager, CameraShake, HitStop, GameFeel
+  Core/Editor/   M1–M5Verification（只能在 batchmode 运行的自动测试）
+  Gameplay/      PlayerController, Health, Blade, BladeRecall, Pickup, DropTable, ExplosiveBarrel, Crate, UpgradeSystem, IDamageable
+  AI/            EnemyBase, RusherAI, GuardBotAI, BruteAI, EnemyProjectile, WaveSpawner
+  Presentation/  CameraFollow, CharacterVisual, BladeVisual, PixelVfx, DebugOverlay, EnemyStateLabel
+  UI/            UIManager, HUDController, ShopController, ShopItemView, OptionsController, HowToPlayController,
+                 TutorialHints, Loc, LocalizedText, LanguageNameLabel
+  Editor/        NightShiftBuilder(.cs / UI.cs), PixelArt, SfxSynth
+```
+
+当初的"后端 / 前端"分工只是两个 AI 并行时为了避免冲突，现在由一方接手，不再需要遵守，但下面的分层约定要保留。
+
+### 核心约定
+
+- **UI 只听事件：** HUD 和菜单只订阅 `GameEvents`，不直接改游戏状态。按钮调用 `GameManager` 或 `UpgradeSystem` 的公开方法。
+- **状态和时间：** `GameManager` 掌管 `GameState`。除 Playing 外 `timeScale = 0`；HitStop 不会抢占暂停或商店的 `timeScale`。
+- **伤害：** 一律走 `IDamageable.TakeDamage(DamageInfo)`，不靠 Tag。
+- **池化对象：** 刃、敌人、子弹、拾取物都从 `PoolManager` 取用和归还，不要 `Destroy`。
+- **订阅配对：** 事件在 `OnEnable` / `OnDisable` 里成对订阅和取消。静态事件在进入 Play Mode 时会清空。
+- **Unity 6 API 名：** 用 `linearVelocity` / `linearDamping`，用 `FindAnyObjectByType` / `FindObjectsByType`。
+- **Layers：** 6 Player、7 Enemy、8 Blade、9 World、10 Prop、11 Pickup、12 EnemyProjectile。刃和子弹靠 CircleCast 判定，碰撞矩阵里它们与所有层都忽略；Pickup 只与 Player 碰撞。
+- **像素规范：** PPU 32，Point 过滤，Pixel Perfect Camera 参考分辨率 640×360、`upscaleRT` 开启。UI 画布参考分辨率 640×360，用 ScaleWithScreenSize。
+- **镜头：** 镜头支架挂 `CameraFollow`，子物体 Main Camera 挂 `CameraShake`。不要让别的脚本改 Camera 的 `localPosition`。
+- **新增文字：** 必须加进 `Loc.cs` 的表里，中英文两份都要写。UI 文字放在固定大小的框里，并开启 best-fit。
+
+### ⚠️ 一键搭建脚本会覆盖场景
+
+`Night Shift → Build Everything`（`NightShiftBuilder`）会**从零重新生成**以下内容：Layers 和碰撞矩阵、`Assets/Art/Sprites` 全部 PNG、`Assets/Audio` 全部 WAV、`Assets/Prefabs` 全部预制体、`Assets/Materials`、`NightShift.unity` 场景和全部 UI。
+
+- 在编辑器里手动改过场景、预制体或 Inspector 数值后，再跑一次这个菜单，改动会**全部丢失**。
+- 两种做法二选一：
+  - **继续用它：** 改动写进搭建脚本（推荐，可重复生成）；
+  - **不再用它：** 从此在编辑器里手动维护，并在本文件里注明"已停用搭建脚本"。
+- 像素图和音效都是代码生成的原创内容（`PixelArt.cs`、`SfxSynth.cs`），可以直接替换 PNG / WAV，但搭建脚本会把它们覆盖回去。
+
+## 4. 运行、构建与验证
+
+- **运行：** Unity Hub 用 6000.6.4f1 打开项目，打开 `Assets/Scenes/NightShift.unity`，点 Play，再点 START SHIFT。
+- **操作：**
+  - WASD 移动，鼠标瞄准；
+  - 左键投刃，解锁后右键扇形投掷；
+  - E 或空格回收；
+  - Esc 暂停，F1 开关手感效果，F2 开关调试显示。
+- **编译检查：**
+  - **编辑器开着时：** 用 MCP for Unity 读 Console（Unity 里 Window → MCP for Unity → Start Server，HTTP，端口 8080），或者让用户看 Console。
+  - **编辑器关着时：** 用下面的命令行，然后在 `Logs/compile.log` 里搜 `error CS`：
+    ```
+    "E:\Unity\6000.6.4f1\Editor\Unity.exe" -batchmode -quit -projectPath "F:\UCSC\CMPM125\GameplayProject1" -logFile "F:\UCSC\CMPM125\GameplayProject1\Logs\compile.log"
+    ```
+- **自动验证：** 必须先关闭编辑器，然后逐个运行，**不要加 `-quit`**。日志里出现 `M1_VERIFY PASS` 这类字样、并且退出码为 0，才算通过：
+  ```
+  "E:\Unity\6000.6.4f1\Editor\Unity.exe" -batchmode -projectPath "F:\UCSC\CMPM125\GameplayProject1" -executeMethod M1Verification.Run -logFile "F:\UCSC\CMPM125\GameplayProject1\Logs\m1-verification.log"
+  ```
+  M2 到 M5 同理，替换方法名和日志名即可。
+- **Windows 构建：** 用 File → Build Profiles → Windows 打包，输出放在仓库外，或者加进 `.gitignore`。构建包只用于提交作业，不进 git。
+
+## 5. 待办与已知问题
+
+1. **补跑 M1–M5 自动验证**，结果写进 `Docs/BACKEND_LOG.md`。
+2. **完整试玩一遍：** 打完 10 波，覆盖商店购买、Game Over 后重来、胜利、暂停 → 设置 / 教学 → 回主菜单、中英文切换。数值都是暂定的，要重点看这几项：
+   - 刃的飞行速度 18、回收速度 24、投掷间隔 0.3；
+   - Rusher 移速 3.5；
+   - Brute：冲锋速度 12，接触伤害 20；
+   - 金币吸附范围 12；
+   - 血包回复量 25。
+3. **清理未跟踪文件：**
+   - `Assets/_Recovery/`（11-06 Unity 崩溃恢复出的场景）：先打开确认里面没有需要的改动，再删掉；
+   - `NightShift_Windows_x64.zip`：不要提交，建议在 `.gitignore` 里加上 `*.zip` 和 `Builds/`。
+4. **中文字体：** 中文用的是系统字体（微软雅黑等）。没有中文字体的电脑上会显示成方框，需要的话可以导入一个开源中文字体（如思源黑体）放进项目。
+5. **动画：** 角色只有单帧精灵，用代码做了走路晃动。策划案里的 4 帧待机、6 帧奔跑动画没有做。
+6. **Run In Background 是关的。** 录屏时如果切换窗口，游戏会暂停。
+7. **团队项目还没开始。** 组队作业里提交的计划是把 Night Shift 扩展成完整的一夜：3 个区域（装卸区、货架区、机房），每个区域有自己的敌人组合和危险物，结尾打失控的大型安保机器人 Boss，再加新的刃升级（墙面反弹、电击）。如果时间不够，先砍掉第三个区域。具体做哪些要先跟用户和 Weichen 确认。
+8. `Docs/PROMPT_GPT_Backend.md` 和 `REVIEW_*.md` 都是历史记录，只供参考。
+
+## 6. 文档索引
+
+| 文件 | 用途 |
+| --- | --- |
+| `Docs/HANDOFF.md` | 本文件，接手第一份要读的 |
+| `Docs/DesignDoc.md` | 策划案与数值 |
+| `Docs/API.md` | 所有公开接口、事件、预制体配置（GPT 写，最详细） |
+| `Docs/BACKEND_LOG.md` | 后端开发日志和验证状态 |
+| `Docs/REQUESTS.md` | 前后端互提需求的历史记录 |
+| `Docs/REVIEW_M1.md` / `REVIEW_M2.md` / `REVIEW_M3_M5.md` | 历次代码审查意见 |
+| `Docs/PROMPT_GPT_Backend.md` | 当初给 GPT 的后端提示词 |
+| `Docs/PROMPT_Codex.md` | 给 Codex 的接手提示词 |
