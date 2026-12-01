@@ -100,8 +100,13 @@ public class DropTable : MonoBehaviour
     private float HealthWeight(PlayerController player)
     {
         float weight = Mathf.Max(0f, healthWeight);
-        if (player != null && player.Health != null && player.Health.CurrentHP < player.Health.MaxHP * lowHealthThreshold)
-            weight *= lowHealthWeightMultiplier;
+        if (player != null && player.Health != null)
+        {
+            // Round the HP fraction to the same precision as the configured threshold at equality.
+            float fraction = (float)player.Health.CurrentHP / player.Health.MaxHP;
+            if (fraction.CompareTo(lowHealthThreshold) < 0)
+                weight *= lowHealthWeightMultiplier;
+        }
         return weight;
     }
 

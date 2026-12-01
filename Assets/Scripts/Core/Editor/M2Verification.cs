@@ -432,7 +432,7 @@ public static class M2Verification
             drops.Drop(new Vector2(100f, 0f), EnemyType.Rusher);
             Pickup[] normal = UnityEngine.Object.FindObjectsByType<Pickup>();
             Assert(normal.Length == 2 && CountType(normal, PickupType.Health) == 0,
-                "At exactly forty percent HP, a middle-weight extra roll selects coins.");
+                $"At exactly forty percent HP, a middle-weight extra roll selects coins. HP {player.Health.CurrentHP}/{player.Health.MaxHP}, pickups {normal.Length}, health packs {CountType(normal, PickupType.Health)}, seed {adaptiveSeed}.");
             pool.ReturnAll();
             player.Health.ResetHealth(100);
             player.Health.ApplyDamage(new DamageInfo { amount = 61 });
