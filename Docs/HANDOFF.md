@@ -10,7 +10,7 @@
 | 课程 | UCSC CMPM 125。Module 1 单人 Gameplay Project（截止 2026-11-04）；之后是与 **Weichen Sun** 组队的 5 周团队项目 |
 | 引擎 | Unity **6000.6.4f1**，2D，内置渲染管线，**旧版 Input Manager**（`activeInputHandler: 0`） |
 | 路径 | `F:\UCSC\CMPM125\GameplayProject1` |
-| 仓库 | `https://github.com/KIRIKOMEOW/CMPM125-TeamProject`，分支 `main`，本地与远端一致 |
+| 仓库 | `https://github.com/KIRIKOMEOW/CMPM125-TeamProject`，分支 `main`，第一阶段提交保存在本地 |
 | 唯一场景 | `Assets/Scenes/NightShift.unity`（作业要求所有功能在同一场景） |
 | 包 | `com.unity.ugui` 2.6.0、`com.unity.2d.pixel-perfect` 6.0.0、MCP for Unity（git 包，用于 AI 操作编辑器） |
 
@@ -18,7 +18,7 @@
 
 ## 2. 当前状态
 
-### 提交记录（全部在 2026-11-03）
+### 早期提交记录（2026-11-03）
 
 | 提交 | 内容 |
 | --- | --- |
@@ -28,7 +28,7 @@
 | c558660 | 修复：按钮收不到点击 |
 | 483296b | UI 重新设计（控制台风格）、5 页教学、第一波分步提示、EN / 中文切换 |
 
-之后没有代码提交。
+12 月 1 日接手后修复了低血掉落的 40% 边界（`dbb0f9c`），并修正 M3 验证中移动木箱和玩家后的坐标同步（`3523019`）。
 
 ### 已完成
 
@@ -44,8 +44,8 @@
 
 | 项目 | 状态 |
 | --- | --- |
-| 编译 | 483296b 时 Unity Console 0 错误 0 警告 |
-| 后端自动验证 M1–M5（`Assets/Scripts/Core/Editor/M*Verification.cs`） | **最终代码上从未跑过**。只有早期 M1 版本跑通过 |
+| 编译 | 2026-12-01，Unity 6000.6.4f1 独立 batchmode 编译退出 0，C# 编译错误 0、警告 0 |
+| 后端自动验证 M1–M5（`Assets/Scripts/Core/Editor/M*Verification.cs`） | 2026-12-01 在 `3523019` 完整串行复跑，每项均有 PASS 标记且退出 0。修复与覆盖见 `Docs/BACKEND_LOG.md` 文末 |
 | UI 布局 | 中英文所有界面都离屏渲染检查过，文字不超框 |
 | 实际试玩 | 记录里只确认到"能进第 1 波、第一批敌人刷出"。完整 10 波、商店、胜负、重开流程**没有试玩记录**，需要向用户确认 |
 | Windows 构建 | `NightShift_Windows_x64.zip` 于 11-04 20:20 生成，**未进 git**。Module 1 视频与提交情况没有记录，需要向用户确认 |
@@ -112,16 +112,14 @@ Assets/Scripts/
 
 ## 5. 待办与已知问题
 
-1. **补跑 M1–M5 自动验证**，结果写进 `Docs/BACKEND_LOG.md`。
+1. **M1–M5 自动验证已通过。** 后续玩法改动可按第 4 节复跑。
 2. **完整试玩一遍：** 打完 10 波，覆盖商店购买、Game Over 后重来、胜利、暂停 → 设置 / 教学 → 回主菜单、中英文切换。数值都是暂定的，要重点看这几项：
    - 刃的飞行速度 18、回收速度 24、投掷间隔 0.3；
    - Rusher 移速 3.5；
    - Brute：冲锋速度 12，接触伤害 20；
    - 金币吸附范围 12；
    - 血包回复量 25。
-3. **清理未跟踪文件：**
-   - `Assets/_Recovery/`（11-06 Unity 崩溃恢复出的场景）：先打开确认里面没有需要的改动，再删掉；
-   - `NightShift_Windows_x64.zip`：不要提交，建议在 `.gitignore` 里加上 `*.zip` 和 `Builds/`。
+3. **恢复场景待用户确认删除。** 已核对 `Assets/_Recovery/0.unity` 的序列化内容：无场景对象，根列表为空，四组全局设置与正式场景一致。目录及对应的 `.meta` 均保留。已验证 Git 会忽略 Windows ZIP 及根目录 `Builds/`。
 4. **中文字体：** 中文用的是系统字体（微软雅黑等）。没有中文字体的电脑上会显示成方框，需要的话可以导入一个开源中文字体（如思源黑体）放进项目。
 5. **动画：** 角色只有单帧精灵，用代码做了走路晃动。策划案里的 4 帧待机、6 帧奔跑动画没有做。
 6. **Run In Background 是关的。** 录屏时如果切换窗口，游戏会暂停。

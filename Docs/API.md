@@ -275,7 +275,7 @@ MasterVolume 限 0..1，写 AudioListener.volume 和 PlayerPrefs 的 `NightShift
 
 ## 自动验证与编译
 
-当前自动验证全部待运行；按用户要求，Unity 打开期间不执行下列命令。只有本项目编辑器关闭后才串行运行。命令不会保存场景/预制体；Play Mode 验证会创建临时内存物体，结束后关闭它自己启动的批处理编辑器。`M1Verification.Run()` 至 `M5Verification.Run()` 均为 Editor 专用、仅接受 batchmode 的测试入口，不挂组件，不进入玩家构建。当前编译可由 Claude 用 Unity MCP 查看 Console 确认。
+最近一次验证结果见 `Docs/BACKEND_LOG.md` 文末。只有本项目编辑器关闭后才串行运行以下命令。Play Mode 验证会创建临时内存物体，结束后关闭它自己启动的批处理编辑器。`M1Verification.Run()` 至 `M5Verification.Run()` 均为 Editor 专用、仅接受 batchmode 的测试入口，不挂组件，不进入玩家构建。编辑器打开时通过 Unity MCP 或编辑器 Console 检查编译结果。
 
 ```powershell
 & 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -quit -projectPath 'F:\UCSC\CMPM125\GameplayProject1' -logFile 'F:\UCSC\CMPM125\GameplayProject1\Logs\compile.log'
