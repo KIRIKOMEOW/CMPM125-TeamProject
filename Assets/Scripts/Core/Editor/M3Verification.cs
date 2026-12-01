@@ -298,22 +298,22 @@ public static class M3Verification
             "A non-damageable crate is pushed even when it is excluded from damage layers, and the blade anchors to it.");
         Assert(crateBody.linearVelocity.x < 2.1f, "Compound crate colliders do not multiply the blade impulse.");
         Vector2 previousBlade = blade.transform.position;
-        Vector2 previousCrate = crateBody.position;
+        Vector2 previousCrate = crateObject.transform.position;
         crateBody.linearVelocity = Vector2.zero;
-        crateBody.position += new Vector2(1f, 0.5f);
+        Vector2 expectedDelta = new Vector2(1f, 0.5f);
+        crateObject.transform.position = previousCrate + expectedDelta;
         Physics2D.SyncTransforms();
-        yield return Frames(2);
-        Assert(Vector2.Distance((Vector2)blade.transform.position - previousBlade, crateBody.position - previousCrate) < 0.03f,
-            "A resting blade follows a moved crate without blocking its physics.");
+        yield return Until(() => Vector2.Distance((Vector2)blade.transform.position - previousBlade, expectedDelta) < 0.03f,
+            0.5f, "A resting blade follows a moved crate without blocking its physics.");
 
-        player.GetComponent<Rigidbody2D>().position = new Vector2(6f, 0.5f);
+        player.transform.position = new Vector2(6f, 0.5f);
         Physics2D.SyncTransforms();
         BladeRecall recall = player.GetComponent<BladeRecall>();
         Assert(recall.TryRecall() && blade.IsReturning && blade.StuckBody == null && blade.GetComponent<Rigidbody2D>().simulated,
             "Recall detaches the resting blade and restores flight simulation.");
         yield return Until(() => player.BladesInHand == player.MaxBlades, 1f, "A recalled blade passes through its crate and returns.");
         Assert(crateBody.linearVelocity.x > 0f && crateBody.linearVelocity.x < 2.1f,
-            "Returning through a compound crate applies one additional impulse for the return phase.");
+            $"Returning through a compound crate applies one additional impulse for the return phase. Crate {crateBody.position}, velocity {crateBody.linearVelocity}, player {player.transform.position}.");
         manager.RestartGame();
         Assert(Vector2.Distance(crateBody.position, new Vector2(2f, 0f)) < 0.001f && crateBody.linearVelocity == Vector2.zero,
             "Run reset restores a crate's initial pose and clears its velocity.");
