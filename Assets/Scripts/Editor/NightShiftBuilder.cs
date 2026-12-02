@@ -18,7 +18,7 @@ public static partial class NightShiftBuilder
     // Layer indices (User Layers start at 6).
     const int PlayerLayer = 6, EnemyLayer = 7, BladeLayer = 8, WorldLayer = 9, PropLayer = 10, PickupLayer = 11, ProjectileLayer = 12;
 
-    const float HalfX = 15f, HalfY = 9f;
+    const float HalfX = 20f, HalfY = 14f;
 
     static Dictionary<string, Sprite> sprites;
     static Font font;
@@ -289,37 +289,148 @@ public static partial class NightShiftBuilder
         ppc.upscaleRT = true;
         Set(camObject.AddComponent<CameraShake>(), "shakeTarget", camObject.transform);
 
+
         // Arena.
         var arena = new GameObject("Arena");
-        TiledSprite(arena, "Floor", "floor", Vector2.zero, new Vector2(HalfX * 2f + 2f, HalfY * 2f + 2f), -100, false);
-        Wall(arena, "Wall Top", new Vector2(0f, HalfY + 0.5f), new Vector2(HalfX * 2f + 2f, 1f));
-        Wall(arena, "Wall Bottom", new Vector2(0f, -HalfY - 0.5f), new Vector2(HalfX * 2f + 2f, 1f));
-        Wall(arena, "Wall Left", new Vector2(-HalfX - 0.5f, 0f), new Vector2(1f, HalfY * 2f));
-        Wall(arena, "Wall Right", new Vector2(HalfX + 0.5f, 0f), new Vector2(1f, HalfY * 2f));
-        foreach (Vector2 p in new[] { new Vector2(-6f, 4.5f), new Vector2(6f, 4.5f), new Vector2(-6f, -4.5f), new Vector2(6f, -4.5f) })
-            Wall(arena, "Pillar", p, new Vector2(1.5f, 1.5f));
-        Wall(arena, "Shelf North", new Vector2(0f, 6f), new Vector2(6f, 1f));
-        Wall(arena, "Shelf South", new Vector2(0f, -6f), new Vector2(6f, 1f));
 
-        var props = new GameObject("Props");
-        foreach (Vector2 p in new[] { new Vector2(-3f, -2f), new Vector2(3f, 2f), new Vector2(-9f, -5.5f), new Vector2(9f, 5.5f), new Vector2(-12f, 4.5f), new Vector2(12f, -4.5f) })
-            Place(crate, props, p);
-        foreach (Vector2 p in new[] { new Vector2(-9f, 2f), new Vector2(9f, -2f), new Vector2(0f, 3.5f), new Vector2(-11f, -3f), new Vector2(11f, 3f) })
-            Place(barrel, props, p);
+        TiledSprite(
+            arena, "Floor", "floor", Vector2.zero,
+            new Vector2(HalfX * 2f + 2f, HalfY * 2f + 2f),
+            -100, false
+        );
 
-        var spawnRoot = new GameObject("Spawn Points");
-        var spawnPoints = new List<Transform>();
+        // Outer warehouse walls.
+        Wall(arena, "Wall Top",
+            new Vector2(0f, HalfY + 0.5f),
+            new Vector2(HalfX * 2f + 2f, 1f));
+
+        Wall(arena, "Wall Bottom",
+            new Vector2(0f, -HalfY - 0.5f),
+            new Vector2(HalfX * 2f + 2f, 1f));
+
+        Wall(arena, "Wall Left",
+            new Vector2(-HalfX - 0.5f, 0f),
+            new Vector2(1f, HalfY * 2f));
+
+        Wall(arena, "Wall Right",
+            new Vector2(HalfX + 0.5f, 0f),
+            new Vector2(1f, HalfY * 2f));
+
+        // Zone 1: Storage Aisles (Northwest).
+        var storage = Child(arena, "Storage Aisles", Vector3.zero);
+
+        for (int i = 0; i < 3; i++)
+        {
+            Wall(storage, "Storage Shelf " + (i + 1),
+                new Vector2(-16f + i * 4f, 8.5f),
+                new Vector2(1.2f, 6f));
+        }
+
+        // Zone 2: Server Room (Northeast).
+        var server = Child(arena, "Server Room", Vector3.zero);
+
+        for (int i = 0; i < 2; i++)
+        {
+            Wall(server, "Server Rack " + (i + 1),
+                new Vector2(8f + i * 5f, 9f),
+                new Vector2(2f, 5f));
+        }
+
+        // Zone 3: Loading Dock (Southwest).
+        var loadingDock = Child(arena, "Loading Dock", Vector3.zero);
+
+        Wall(loadingDock, "Loading Platform",
+            new Vector2(-11f, -12.8f),
+            new Vector2(12f, 0.8f));
+
+        // Zone 4: Security Bay (Southeast).
+        // Keep this area relatively open for large enemies.
+        var security = Child(arena, "Security Bay", Vector3.zero);
+
+        Wall(security, "Security Barrier",
+            new Vector2(12f, -12.8f),
+            new Vector2(8f, 0.8f));
+
+        // Structural pillars near the central corridor.
         foreach (Vector2 p in new[]
         {
-            new Vector2(-13.5f, 7.5f), new Vector2(-4f, 7.8f), new Vector2(4f, 7.8f), new Vector2(13.5f, 7.5f),
-            new Vector2(-13.8f, 0f), new Vector2(13.8f, 0f),
-            new Vector2(-13.5f, -7.5f), new Vector2(-4f, -7.8f), new Vector2(4f, -7.8f), new Vector2(13.5f, -7.5f),
+            new Vector2(-5f, 5f),
+            new Vector2(5f, 5f),
+            new Vector2(-5f, -5f),
+            new Vector2(5f, -5f)
+        })
+        {
+            Wall(arena, "Structural Pillar",
+                p, new Vector2(1.5f, 1.5f));
+        }
+
+        // Interactive warehouse props.
+        var props = new GameObject("Props");
+
+        // Pushable crates.
+        foreach (Vector2 p in new[]
+        {
+            // Loading dock.
+            new Vector2(-16f, -8f),
+            new Vector2(-13f, -8f),
+            new Vector2(-16f, -11f),
+            new Vector2(-9f, -10f),
+
+            // Central area.
+            new Vector2(-4f, 0f),
+
+            // Server room.
+            new Vector2(10f, 3f),
+
+            // Security bay.
+            new Vector2(16f, -8f)
+        })
+        {
+            Place(crate, props, p);
+        }
+
+        // Explosive barrels.
+        foreach (Vector2 p in new[]
+        {
+            new Vector2(-11f, -6f),
+            new Vector2(-18f, -9f),
+            new Vector2(6f, -9f),
+            new Vector2(16f, 5f),
+            new Vector2(-4f, 3f)
+        })
+        {
+            Place(barrel, props, p);
+        }
+
+        // Enemy spawn points around the warehouse perimeter.
+        var spawnRoot = new GameObject("Spawn Points");
+        var spawnPoints = new List<Transform>();
+
+        foreach (Vector2 p in new[]
+        {
+            // North.
+            new Vector2(-18f, 12.5f),
+            new Vector2(-1f, 12.5f),
+            new Vector2(1f, 12.5f),
+            new Vector2(18f, 12.5f),
+
+            // West and east.
+            new Vector2(-18.5f, 0f),
+            new Vector2(18.5f, 0f),
+
+            // South.
+            new Vector2(-18f, -12.5f),
+            new Vector2(-1f, -12.5f),
+            new Vector2(1f, -12.5f),
+            new Vector2(18f, -12.5f)
         })
         {
             GameObject point = Child(spawnRoot, "Spawn", p);
             spawnPoints.Add(point.transform);
         }
 
+
+        
         PlayerController player = BuildPlayer(blade, cam);
 
         CameraFollow follow = rig.AddComponent<CameraFollow>();
