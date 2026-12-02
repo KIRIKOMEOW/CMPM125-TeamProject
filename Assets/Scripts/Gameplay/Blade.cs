@@ -179,6 +179,7 @@ public class Blade : MonoBehaviour, IPoolable
             }
         }
 
+        AudioManager.Instance?.PlaySfx(SfxId.BladePickup, 0.06f);
         CompleteReturn();
     }
 
