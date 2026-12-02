@@ -73,6 +73,11 @@ public class WaveSpawner : MonoBehaviour
         CurrentWave = wave;
         WaveBudget = 4 + 3 * wave;
         bossPending = wave == GameManager.TotalWaves && brutePrefab is BruteAI;
+        if (bossPending && GameManager.Instance != null && GameManager.Instance.BossTestMode)
+        {
+            WaveBudget = 0;
+            planReady = true;
+        }
         unplannedBudget = WaveBudget;
         if (GameManager.Instance != null && GameManager.Instance.Player != null)
             player = GameManager.Instance.Player;
