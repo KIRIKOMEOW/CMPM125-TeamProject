@@ -144,27 +144,6 @@ public class BruteAI : EnemyBase
         FinishCharge();
     }
 
-    private void OnGUI()
-    {
-        if (!isBoss || Health == null || Health.IsDead || GameManager.Instance == null ||
-            GameManager.Instance.State != GameState.Playing) return;
-        float width = Mathf.Min(600f, Screen.width * 0.65f);
-        Rect bar = new Rect((Screen.width - width) / 2f, Screen.height * 0.12f, width, 18f);
-        Color old = GUI.color;
-        GUI.color = new Color(0.12f, 0.08f, 0.12f);
-        GUI.DrawTexture(bar, Texture2D.whiteTexture);
-        GUI.color = new Color(0.9f, 0.18f, 0.12f);
-        GUI.DrawTexture(new Rect(bar.x + 2f, bar.y + 2f,
-            (bar.width - 4f) * Health.CurrentHP / Health.MaxHP, bar.height - 4f), Texture2D.whiteTexture);
-        GUI.color = Color.white;
-        GUIStyle label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 16 };
-        GUI.Label(new Rect(bar.x, bar.y - 25f, bar.width, 24f),
-            "SECURITY OVERSEER  /  PHASE " + BossPhase, label);
-        GUI.Label(new Rect(bar.x, bar.y + 18f, bar.width, 24f),
-            Health.CurrentHP + " / " + Health.MaxHP, label);
-        GUI.color = old;
-    }
-
     private void OnDestroy()
     {
         if (warningMaterial != null) Destroy(warningMaterial);
