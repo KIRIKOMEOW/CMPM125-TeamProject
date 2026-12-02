@@ -247,12 +247,15 @@ public static class M1Verification
         wall.AddComponent<BoxCollider2D>().size = new Vector2(0.05f, 3f);
         Physics2D.SyncTransforms();
         Assert(player.TryThrow(), "Throw beside a thin wall.");
+        Blade[] stuckBlades = UnityEngine.Object.FindObjectsByType<Blade>();
+        Assert(stuckBlades.Length == 1 && stuckBlades[0].IsResting && stuckBlades[0].transform.position.x < 0.25f
+            && player.BladesInHand == player.MaxBlades - 1, "A wall between player and muzzle stops the outbound blade.");
         until = Time.time + 0.2f;
         while (Time.time < until)
             yield return null;
-        Blade[] stuckBlades = UnityEngine.Object.FindObjectsByType<Blade>();
-        Assert(stuckBlades.Length == 1 && stuckBlades[0].transform.position.x < 0.25f
-            && enemy.Health.CurrentHP == 50, "A wall between player and muzzle stops the outbound blade.");
+        Assert(!stuckBlades[0].gameObject.activeSelf && player.BladesInHand == player.MaxBlades
+            && recall.CooldownRemaining == 0f, "A resting blade within reach is picked up without a recall.");
+        Assert(enemy.Health.CurrentHP == 50, "The enemy behind the thin wall stays unharmed.");
 
         var sceneHandle = SceneManager.GetActiveScene().handle;
         manager.AddCoins(50);
