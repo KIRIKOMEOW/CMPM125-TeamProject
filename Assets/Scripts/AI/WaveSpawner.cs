@@ -16,6 +16,9 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private PlayerController player;
     [SerializeField] private float minimumSpawnDistance = 8f;
 
+    [Header("Boss Spawn")]
+    [SerializeField] private Vector2 bossSpawnPosition = new Vector2(11.48f, -8.49f);
+
     [Header("Bursts")]
     [SerializeField] private float spawnInterval = 1.5f;
     [SerializeField] private int enemiesPerBurst = 3;
@@ -184,9 +187,7 @@ public class WaveSpawner : MonoBehaviour
         if (!bossPending || !planReady || nextSpawn < spawnPlan.Count ||
             liveEnemies.Count != 0 || PoolManager.Instance == null) return;
 
-        usedSpawnPoints.Clear();
-        if (!TryGetSpawnPosition(out Vector2 position)) return;
-        GameObject instance = PoolManager.Instance.Get(brutePrefab.gameObject, position, Quaternion.identity);
+        GameObject instance = PoolManager.Instance.Get(brutePrefab.gameObject, bossSpawnPosition, Quaternion.identity);
         if (instance == null) return;
         BruteAI boss = instance.GetComponent<BruteAI>();
         if (boss == null)
