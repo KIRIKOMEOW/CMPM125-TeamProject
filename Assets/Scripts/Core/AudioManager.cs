@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum SfxId { Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick, EmptyAmmo, RecallBlocked }
+public enum SfxId { Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick, EmptyAmmo, RecallBlocked, BladePickup }
 
 [DisallowMultipleComponent]
 public class AudioManager : MonoBehaviour
@@ -26,7 +26,7 @@ public class AudioManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float musicVolume = 0.5f;
 
     private readonly AudioClip[] clips = new AudioClip[Enum.GetValues(typeof(SfxId)).Length];
-    private AudioClip generatedEmptyAmmo, generatedRecallBlocked;
+    private AudioClip generatedEmptyAmmo, generatedRecallBlocked, generatedBladePickup;
     private AudioSource[] sfxSources;
     private int nextVoice;
     private float masterVolume = 1f;
@@ -73,6 +73,9 @@ public class AudioManager : MonoBehaviour
         if (clips[(int)SfxId.RecallBlocked] == null)
             clips[(int)SfxId.RecallBlocked] = generatedRecallBlocked = CreateFailureClip(true);
 
+        if (clips[(int)SfxId.BladePickup] == null)
+            clips[(int)SfxId.BladePickup] = generatedBladePickup = CreateBladePickupClip();
+
         sfxSources = new AudioSource[Mathf.Clamp(sfxVoiceCount, 1, 32)];
         for (int i = 0; i < sfxSources.Length; i++)
         {
@@ -84,6 +87,30 @@ public class AudioManager : MonoBehaviour
             sfxSources[i] = source;
         }
         PrepareMusicSource();
+    }
+
+    private static AudioClip CreateBladePickupClip()
+    {
+        const int rate = 44100;
+        int count = Mathf.CeilToInt(rate * 0.14f);
+        float[] samples = new float[count];
+        var rng = new System.Random(121);
+        float phase = 0f;
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float fade = Mathf.Clamp01(Mathf.Min(i, count - 1 - i) / 90f);
+            phase += Mathf.Lerp(880f, 1560f, Mathf.Clamp01(t / 0.055f)) / rate;
+            float angle = phase * 2f * Mathf.PI;
+            float noise = (float)rng.NextDouble() * 2f - 1f;
+            float click = noise * 0.20f * Mathf.Exp(-150f * t);
+            float chime = (Mathf.Sin(angle) * 0.22f + Mathf.Sin(angle * 2.71f) * 0.09f)
+                * Mathf.Exp(-29f * t);
+            samples[i] = (click + chime) * fade;
+        }
+        AudioClip clip = AudioClip.Create("Blade Pickup", count, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     private static AudioClip CreateFailureClip(bool recallBlocked)
@@ -173,6 +200,7 @@ public class AudioManager : MonoBehaviour
             Instance = null;
         if (generatedEmptyAmmo != null) Destroy(generatedEmptyAmmo);
         if (generatedRecallBlocked != null) Destroy(generatedRecallBlocked);
+        if (generatedBladePickup != null) Destroy(generatedBladePickup);
     }
 
     private void OnApplicationPause(bool paused)
