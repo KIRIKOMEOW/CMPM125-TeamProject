@@ -1,7 +1,12 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-public enum SfxId { Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick, EmptyAmmo, RecallBlocked, BladePickup }
+public enum SfxId
+{
+    Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick, EmptyAmmo, RecallBlocked, BladePickup,
+    BossLaserCharge, BossLaserPulse, BossDash, BossVolley, BossTargetLock
+}
 
 [DisallowMultipleComponent]
 public class AudioManager : MonoBehaviour
@@ -25,8 +30,21 @@ public class AudioManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
     [SerializeField, Range(0f, 1f)] private float musicVolume = 0.5f;
 
+    [Header("Explosion")]
+    [SerializeField, Range(0f, 1f)] private float explosionVolume = 0.72f;
+    [SerializeField, Range(0.65f, 1.4f)] private float explosionPitch = 1f;
+    [Tooltip("Lower values soften the crack and leave more of the low boom.")]
+    [SerializeField, Range(350f, 8000f)] private float explosionCutoffHz = 2600f;
+
+    [Header("Boss Attacks")]
+    [SerializeField, Range(0f, 1f)] private float bossAttackVolume = 0.85f;
+
     private readonly AudioClip[] clips = new AudioClip[Enum.GetValues(typeof(SfxId)).Length];
     private AudioClip generatedEmptyAmmo, generatedRecallBlocked, generatedBladePickup;
+    private readonly List<AudioClip> generatedBossCues = new List<AudioClip>();
+    private readonly AudioSource[] explosionVoices = new AudioSource[2];
+    private readonly AudioLowPassFilter[] explosionFilters = new AudioLowPassFilter[2];
+    private float lastExplosionAt = float.NegativeInfinity;
     private AudioSource[] sfxSources;
     private int nextVoice;
     private float masterVolume = 1f;
@@ -75,6 +93,28 @@ public class AudioManager : MonoBehaviour
 
         if (clips[(int)SfxId.BladePickup] == null)
             clips[(int)SfxId.BladePickup] = generatedBladePickup = CreateBladePickupClip();
+
+        foreach (SfxId id in new[] { SfxId.BossLaserCharge, SfxId.BossLaserPulse, SfxId.BossDash,
+            SfxId.BossVolley, SfxId.BossTargetLock })
+        {
+            if (clips[(int)id] != null) continue;
+            float[] data = CombatSfx.BossCue(id);
+            AudioClip clip = AudioClip.Create(id.ToString(), data.Length, 1, CombatSfx.Rate, false);
+            clip.SetData(data, 0);
+            clips[(int)id] = clip;
+            generatedBossCues.Add(clip);
+        }
+
+        // Isolate the low-pass from other sounds and let both explosion tails finish naturally.
+        for (int i = 0; i < explosionVoices.Length; i++)
+        {
+            var voice = new GameObject("Explosion Voice");
+            voice.transform.SetParent(transform, false);
+            explosionVoices[i] = voice.AddComponent<AudioSource>();
+            explosionVoices[i].playOnAwake = false;
+            explosionFilters[i] = voice.AddComponent<AudioLowPassFilter>();
+            explosionFilters[i].lowpassResonanceQ = 1f;
+        }
 
         sfxSources = new AudioSource[Mathf.Clamp(sfxVoiceCount, 1, 32)];
         for (int i = 0; i < sfxSources.Length; i++)
@@ -180,6 +220,9 @@ public class AudioManager : MonoBehaviour
         if (Instance == this)
         {
             StopMusic();
+            foreach (AudioSource source in explosionVoices)
+                if (source != null) source.Stop();
+            lastExplosionAt = float.NegativeInfinity;
             if (sfxSources != null)
             {
                 foreach (AudioSource source in sfxSources)
@@ -201,6 +244,7 @@ public class AudioManager : MonoBehaviour
         if (generatedEmptyAmmo != null) Destroy(generatedEmptyAmmo);
         if (generatedRecallBlocked != null) Destroy(generatedRecallBlocked);
         if (generatedBladePickup != null) Destroy(generatedBladePickup);
+        foreach (AudioClip clip in generatedBossCues) Destroy(clip);
     }
 
     private void OnApplicationPause(bool paused)
@@ -221,6 +265,12 @@ public class AudioManager : MonoBehaviour
         if (Instance != this || !isActiveAndEnabled || index < 0 || index >= clips.Length
             || clips[index] == null || sfxSources == null || sfxSources.Length == 0)
             return;
+
+        if (id == SfxId.Explosion)
+        {
+            PlayExplosion(clips[index]);
+            return;
+        }
 
         AudioSource source = null;
         for (int i = 0; i < sfxSources.Length; i++)
@@ -243,10 +293,28 @@ public class AudioManager : MonoBehaviour
 
         source.Stop();
         source.clip = clips[index];
-        source.volume = sfxVolume;
+        source.volume = sfxVolume * (id >= SfxId.BossLaserCharge && id <= SfxId.BossTargetLock ? bossAttackVolume : 1f);
         float jitter = float.IsNaN(pitchJitter) ? 0f : Mathf.Clamp(pitchJitter, 0f, 0.9f);
-        source.pitch = UnityEngine.Random.Range(1f - jitter, 1f + jitter);
+        source.pitch = jitter > 0f ? UnityEngine.Random.Range(1f - jitter, 1f + jitter) : 1f;
         source.Play();
+    }
+
+    private void PlayExplosion(AudioClip clip)
+    {
+        float now = Time.unscaledTime;
+        if (now - lastExplosionAt < 0.09f) return;
+        for (int i = 0; i < explosionVoices.Length; i++)
+        {
+            AudioSource source = explosionVoices[i];
+            if (source.isPlaying) continue;
+            lastExplosionAt = now;
+            explosionFilters[i].cutoffFrequency = explosionCutoffHz;
+            source.clip = clip;
+            source.volume = sfxVolume * explosionVolume;
+            source.pitch = explosionPitch;
+            source.Play();
+            return;
+        }
     }
 
     public void PlayMusic()

@@ -263,7 +263,7 @@ HitStop 公开 `static HitStop Instance`、`Stop(float duration)`。仅 Playing 
 单独创建始终启用的 AudioManager 根对象（不要和其他场景管理器共用根对象），脚本 DontDestroyOnLoad。`Sound Effects` 数组每项选 id 并拖 AudioClip，`Music Clip` 拖 BGM；可选 `Music Source` 放在同一持久根或其子物体。未指定时自动创建 BGM Source，另自动创建默认 12 个可复用 2D SFX AudioSource。不用手动添加 SFX Source；场景摄像机保留一个 AudioListener。缺任何片段时对应播放安全跳过。
 
 ```csharp
-public enum SfxId { Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick }
+public enum SfxId { Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick, EmptyAmmo, RecallBlocked, BladePickup, BossLaserCharge, BossLaserPulse, BossDash, BossVolley, BossTargetLock }
 public static AudioManager Instance { get; }
 public void PlaySfx(SfxId id, float pitchJitter = 0.1f);
 public void PlayMusic();
@@ -272,6 +272,10 @@ public float MasterVolume { get; set; }
 ```
 
 MasterVolume 限 0..1，写 AudioListener.volume 和 PlayerPrefs 的 `NightShift.MasterVolume`，应用退出/失去前台暂停时保存。SFX Volume 默认 1、Music Volume 默认 0.5。SFX 优先空闲声音源，满载循环复用，默认 pitch 0.9–1.1。Gameplay 事件自动播放前八种声音；前端按钮显式 `AudioManager.Instance?.PlaySfx(SfxId.UIClick, 0f)`，不要重复绑定自动播放的事件。Playing 开始 BGM，Paused/Shop 保持播放位置，MainMenu/GameOver/Victory 停止；组件停用时清理所有播放，重新启用按当前状态同步。音量滑条读取/设置 MasterVolume 即可。
+
+爆炸使用两个独立的低通声音源，90 ms 内的连爆共享一次声音。Inspector 的 `Explosion Volume` 控制相对音量，`Explosion Pitch` 固定播放音高，`Explosion Cutoff Hz` 越低越柔和。油桶、Boss 震地、轰炸落点和 Boss 击破共用该组设置。`Sound Effects` 中 ID 为 `Explosion` 的 Clip 可以换成其他原创音频。
+
+`Boss Attack Volume` 控制五种 Boss 专用提示。未指定片段时，AudioManager 在初始化时合成并缓存原创声音。在 `Sound Effects` 中添加对应的 Boss ID 和 Clip 即可覆盖默认声音。
 
 ## 自动验证与编译
 

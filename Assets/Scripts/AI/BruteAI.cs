@@ -39,6 +39,7 @@ public class BruteAI : EnemyBase
     private float aimWindupDuration = 0.9f;
     private float sweepStart;
     private float sweepDuration;
+    private float nextBeamPulse;
     private float sweepArc;
     private Vector2 sweepCenter;
     private Vector2 bombardCenter;
@@ -684,11 +685,17 @@ public class BruteAI : EnemyBase
         sweepStart = Time.time;
         state = BruteState.BeamFire;
         phaseUntil = Time.time + sweepDuration;
+        nextBeamPulse = Time.time;
         TickBeam();
     }
 
     private void TickBeam()
     {
+        if (Time.time >= nextBeamPulse)
+        {
+            AudioManager.Instance?.PlaySfx(SfxId.BossLaserPulse, 0f);
+            nextBeamPulse = Time.time + 0.18f;
+        }
         float t = Mathf.Clamp01((Time.time - sweepStart) / sweepDuration);
         lockedAim = Quaternion.Euler(0f, 0f, Mathf.Lerp(-sweepArc / 2f, sweepArc / 2f, t)) * sweepCenter;
         DrawBeam(true);
@@ -723,6 +730,7 @@ public class BruteAI : EnemyBase
 
     private void FireBarrage()
     {
+        AudioManager.Instance?.PlaySfx(SfxId.BossVolley, 0f);
         FireVolley(BossPhase == 3 ? 9 : BossPhase == 2 ? 7 : 5, false, volleyIndex % 2 == 0 ? 0f : 8f);
         volleyIndex++;
         if (--comboRemaining > 0)
@@ -775,11 +783,13 @@ public class BruteAI : EnemyBase
                 break;
             case 4:
                 state = BruteState.BombardWindUp;
+                AudioManager.Instance?.PlaySfx(SfxId.BossTargetLock, 0f);
                 comboRemaining = 3;
                 bombardCenter = Target.transform.position;
                 break;
             default:
                 state = BruteState.BeamWindUp;
+                AudioManager.Instance?.PlaySfx(SfxId.BossLaserCharge, 0f);
                 Vector2 laserAim = (Vector2)Target.transform.position - LaserOrigin;
                 if (laserAim.sqrMagnitude > 0.0001f) lockedAim = laserAim.normalized;
                 comboRemaining = 1;
@@ -827,6 +837,7 @@ public class BruteAI : EnemyBase
         {
             bombardCenter = Target.transform.position;
             phaseUntil = Time.time + 0.8f;
+            AudioManager.Instance?.PlaySfx(SfxId.BossTargetLock, 0f);
         }
         else FinishCharge();
     }
@@ -955,6 +966,7 @@ public class BruteAI : EnemyBase
                 {
                     HideBeamVisuals();
                     state = BruteState.Charge;
+                    if (isBoss) AudioManager.Instance?.PlaySfx(SfxId.BossDash, 0f);
                     phaseUntil = Time.time + chargeDuration;
                     MoveCharge();
                 }

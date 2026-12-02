@@ -21,7 +21,7 @@ public static class SfxSynth
             [SfxId.Recall] = Save("sfx_recall", Sweep(0.28f, 280f, 1300f, Wave.Triangle, 0.5f, 6f)),
             [SfxId.EnemyDie] = Save("sfx_enemy_die", Mix(Noise(0.28f, rng, 0.45f, 12f), Sweep(0.22f, 180f, 50f, Wave.Square, 0.35f, 10f))),
             [SfxId.PlayerHurt] = Save("sfx_player_hurt", Mix(Sweep(0.22f, 150f, 70f, Wave.Square, 0.5f, 9f), Noise(0.1f, rng, 0.25f, 30f))),
-            [SfxId.Explosion] = Save("sfx_explosion", LowPass(Noise(0.75f, rng, 0.9f, 4.5f), 0.12f)),
+            [SfxId.Explosion] = Save("sfx_explosion", CombatSfx.Explosion()),
             [SfxId.Coin] = Save("sfx_coin", Concat(Tone(0.05f, 988f, Wave.Square, 0.25f), Tone(0.1f, 1319f, Wave.Square, 0.25f))),
             [SfxId.Purchase] = Save("sfx_purchase", Concat(Tone(0.06f, 523f, Wave.Square, 0.25f), Tone(0.06f, 659f, Wave.Square, 0.25f), Tone(0.06f, 784f, Wave.Square, 0.25f), Tone(0.12f, 1047f, Wave.Square, 0.25f))),
             [SfxId.UIClick] = Save("sfx_ui_click", Tone(0.03f, 1200f, Wave.Square, 0.2f)),
@@ -92,17 +92,6 @@ public static class SfxSynth
         {
             float t = (float)i / Rate;
             data[i] = ((float)rng.NextDouble() * 2f - 1f) * volume * Mathf.Exp(-decay * t) * Fade(i, data.Length);
-        }
-        return data;
-    }
-
-    static float[] LowPass(float[] data, float amount)
-    {
-        float y = 0f;
-        for (int i = 0; i < data.Length; i++)
-        {
-            y += amount * (data[i] - y);
-            data[i] = y * 3f;
         }
         return data;
     }
