@@ -36,6 +36,7 @@ public class BruteAI : EnemyBase
     [SerializeField] private float bossRecovery = 0.6f;
     private int comboRemaining;
     private int volleyIndex;
+    private float aimWindupDuration = 0.9f;
     private float sweepStart;
     private float sweepDuration;
     private float sweepArc;
@@ -47,7 +48,18 @@ public class BruteAI : EnemyBase
     private Sprite originalBodySprite;
     private Sprite[] bossSprites;
     private int shownPhase;
-    private LineRenderer beamLine;
+    [Header("Overseer Beam Visuals")]
+    [SerializeField] private Color aimColor = new Color(1f, 0.26f, 0.12f, 1f);
+    [SerializeField] private Color laserColor = new Color(1f, 0.28f, 0.06f, 1f);
+    [SerializeField, Range(0.5f, 2f)] private float laserGlowScale = 1.3f;
+    private LineRenderer beamLine, beamGlow, beamCore, aimRailLeft, aimRailRight, sweepOutline, aimProgress;
+    private Mesh sweepMesh;
+    private MeshRenderer sweepRenderer;
+    private Material sweepMaterial;
+    private const int SweepSamples = 32;
+    private readonly Vector3[] sweepVertices = new Vector3[SweepSamples + 2];
+    private readonly Color[] sweepColors = new Color[SweepSamples + 2];
+    private readonly int[] sweepTriangles = new int[SweepSamples * 3];
     private Vector2 lockedAim;
     private bool isBoss;
     private Vector3 normalScale;
@@ -120,7 +132,7 @@ public class BruteAI : EnemyBase
         isBoss = false;
         bossBoltPrefab = null;
         if (bossBody != null) bossBody.sprite = originalBodySprite;
-        if (beamLine != null) beamLine.enabled = false;
+        HideBeamVisuals();
         transform.localScale = normalScale;
         if (warningRing != null) warningRing.enabled = false;
     }
@@ -206,38 +218,177 @@ public class BruteAI : EnemyBase
 
     private float BeamLength()
     {
-        RaycastHit2D hit = Physics2D.Raycast(Body.position, lockedAim, bossAttackRange,
+        return DirectionLength(lockedAim, bossAttackRange);
+    }
+
+    private float DirectionLength(Vector2 direction, float range)
+    {
+        RaycastHit2D hit = Physics2D.Raycast(Body.position, direction, range,
             LayerMask.GetMask("World", "Prop"));
-        return hit.collider == null ? bossAttackRange : hit.distance;
+        return hit.collider == null ? range : hit.distance;
+    }
+
+    private float CurrentSweepArc => BossPhase == 3 ? 120f : BossPhase == 2 ? 60f : 30f;
+
+    private LineRenderer CreateBeamLayer(string label, int order)
+    {
+        GameObject go = new GameObject(label);
+        go.transform.SetParent(transform, false);
+        LineRenderer line = go.AddComponent<LineRenderer>();
+        line.sharedMaterial = warningMaterial;
+        line.useWorldSpace = true;
+        line.positionCount = 2;
+        line.sortingOrder = order;
+        line.numCapVertices = 0;
+        line.numCornerVertices = 0;
+        line.enabled = false;
+        return line;
+    }
+
+    private bool EnsureBeamVisuals()
+    {
+        if (beamLine != null) return true;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader == null) return false;
+        if (warningMaterial == null) warningMaterial = new Material(shader);
+        beamGlow = CreateBeamLayer("Overseer Laser Halo", 104);
+        beamLine = CreateBeamLayer("Overseer Laser Body", 106);
+        beamCore = CreateBeamLayer("Overseer Laser Core", 108);
+        aimRailLeft = CreateBeamLayer("Overseer Aim Left", 107);
+        aimRailRight = CreateBeamLayer("Overseer Aim Right", 107);
+        aimProgress = CreateBeamLayer("Overseer Aim Charge", 108);
+        sweepOutline = CreateBeamLayer("Overseer Sweep Boundary", 105);
+        sweepOutline.positionCount = SweepSamples + 3;
+
+        GameObject sector = new GameObject("Overseer Sweep Area");
+        // World-space vertices: keep the sector independent of boss scaling.
+        sector.transform.SetParent(transform, false);
+        MeshFilter filter = sector.AddComponent<MeshFilter>();
+        sweepRenderer = sector.AddComponent<MeshRenderer>();
+        sweepMesh = new Mesh { name = "Overseer Sweep Preview" };
+        sweepMesh.MarkDynamic();
+        for (int i = 0; i < SweepSamples; i++)
+        {
+            sweepTriangles[i * 3] = 0;
+            sweepTriangles[i * 3 + 1] = i + 1;
+            sweepTriangles[i * 3 + 2] = i + 2;
+        }
+        filter.sharedMesh = sweepMesh;
+        sweepMaterial = new Material(shader);
+        sweepMaterial.mainTexture = Texture2D.whiteTexture;
+        sweepRenderer.sharedMaterial = sweepMaterial;
+        sweepRenderer.sortingOrder = 103;
+        sweepRenderer.enabled = false;
+        return true;
+    }
+
+    private static void DrawLine(LineRenderer line, Vector2 start, Vector2 end, float width, Color color)
+    {
+        line.enabled = true;
+        line.startWidth = line.endWidth = width;
+        line.startColor = line.endColor = color;
+        line.SetPosition(0, start);
+        line.SetPosition(1, end);
+    }
+
+    private void HideBeamVisuals()
+    {
+        if (beamLine == null) return;
+        beamLine.enabled = beamGlow.enabled = beamCore.enabled = false;
+        aimRailLeft.enabled = aimRailRight.enabled = aimProgress.enabled = false;
+        sweepOutline.enabled = false;
+        sweepRenderer.enabled = false;
+    }
+
+    private void DrawSweepPreview(float pulse)
+    {
+        float arc = CurrentSweepArc;
+        Vector2 origin = Body.position;
+        sweepVertices[0] = sweepRenderer.transform.InverseTransformPoint(origin);
+        sweepOutline.SetPosition(0, origin);
+        for (int i = 0; i <= SweepSamples; i++)
+        {
+            float angle = Mathf.Lerp(-arc * 0.5f, arc * 0.5f, i / (float)SweepSamples);
+            Vector2 direction = Quaternion.Euler(0f, 0f, angle) * lockedAim;
+            Vector2 point = origin + direction * DirectionLength(direction, bossAttackRange);
+            sweepVertices[i + 1] = sweepRenderer.transform.InverseTransformPoint(point);
+            sweepOutline.SetPosition(i + 1, point);
+        }
+        sweepOutline.SetPosition(SweepSamples + 2, origin);
+        sweepMesh.Clear();
+        sweepMesh.vertices = sweepVertices;
+        sweepMesh.triangles = sweepTriangles;
+        Color fill = aimColor;
+        fill.a = 0.08f + 0.09f * pulse;
+        // Sprites/Default reads vertex colors.
+        for (int i = 0; i < sweepColors.Length; i++) sweepColors[i] = fill;
+        sweepMesh.colors = sweepColors;
+        sweepMesh.RecalculateBounds();
+        sweepRenderer.enabled = true;
+        Color edge = aimColor;
+        edge.a = 0.35f + 0.35f * pulse;
+        sweepOutline.startWidth = sweepOutline.endWidth = 0.045f;
+        sweepOutline.startColor = sweepOutline.endColor = edge;
+        sweepOutline.enabled = true;
     }
 
     private void DrawBeam(bool firing)
     {
-        if (beamLine == null)
+        if (!EnsureBeamVisuals()) return;
+        Vector2 origin = Body.position;
+        float range = state == BruteState.WindUp
+            ? Mathf.Min(bossAttackRange, bossChargeSpeed * chargeDuration *
+                (bruteMoveSpeed > 0.0001f ? MoveSpeed / bruteMoveSpeed : 1f) *
+                (BossPhase == 3 ? 1.2f : 1f))
+            : bossAttackRange;
+        float length = DirectionLength(lockedAim, range);
+        Vector2 end = origin + lockedAim * length;
+        Vector2 normal = new Vector2(-lockedAim.y, lockedAim.x);
+        float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 19f);
+
+        if (firing)
         {
-            Shader shader = Shader.Find("Sprites/Default");
-            if (shader == null) return;
-            if (warningMaterial == null) warningMaterial = new Material(shader);
-            GameObject go = new GameObject("Overseer Beam");
-            go.transform.SetParent(transform, false);
-            beamLine = go.AddComponent<LineRenderer>();
-            beamLine.sharedMaterial = warningMaterial;
-            beamLine.useWorldSpace = true;
-            beamLine.positionCount = 2;
-            beamLine.sortingOrder = 109;
+            aimRailLeft.enabled = aimRailRight.enabled = aimProgress.enabled = false;
+            sweepOutline.enabled = sweepRenderer.enabled = false;
+            Color halo = laserColor;
+            halo.a = 0.18f + 0.09f * pulse;
+            DrawLine(beamGlow, origin, end, beamHalfWidth * 2f * laserGlowScale, halo);
+            Color body = laserColor;
+            body.a = 0.92f;
+            DrawLine(beamLine, origin, end, beamHalfWidth * 2f, body);
+            DrawLine(beamCore, origin, end, beamHalfWidth * (0.8f + 0.15f * pulse),
+                new Color(1f, 0.95f, 0.72f, 1f));
+            return;
         }
-        beamLine.enabled = true;
-        beamLine.startWidth = beamLine.endWidth = firing ? beamHalfWidth * 2f : 0.09f;
-        beamLine.startColor = beamLine.endColor = firing
-            ? new Color(1f, 0.7f, 0.35f, 0.95f) : new Color(1f, 0.22f, 0.12f, 0.8f);
-        beamLine.SetPosition(0, Body.position);
-        beamLine.SetPosition(1, Body.position + lockedAim * BeamLength());
+
+        beamCore.enabled = false;
+        bool sweeping = state == BruteState.BeamWindUp;
+        if (sweeping) DrawSweepPreview(pulse);
+        else { sweepOutline.enabled = false; sweepRenderer.enabled = false; }
+        float halfWidth = state == BruteState.WindUp ? 0.65f : beamHalfWidth;
+        Color strip = aimColor;
+        strip.a = 0.10f + pulse * 0.07f;
+        DrawLine(beamGlow, origin, end, halfWidth * 2f, strip);
+        Color edgeColor = aimColor;
+        edgeColor.a = 0.45f + pulse * 0.4f;
+        // Rails follow the warning corridor, with each edge clipped to cover.
+        Vector2 left = origin + normal * halfWidth;
+        Vector2 right = origin - normal * halfWidth;
+        int mask = LayerMask.GetMask("World", "Prop");
+        RaycastHit2D leftHit = Physics2D.Raycast(left, lockedAim, length, mask);
+        RaycastHit2D rightHit = Physics2D.Raycast(right, lockedAim, length, mask);
+        DrawLine(aimRailLeft, left, left + lockedAim * (leftHit.collider != null ? leftHit.distance : length), 0.045f, edgeColor);
+        DrawLine(aimRailRight, right, right + lockedAim * (rightHit.collider != null ? rightHit.distance : length), 0.045f, edgeColor);
+        DrawLine(beamLine, origin, end, 0.035f, new Color(1f, 0.5f, 0.2f, 0.7f));
+        float progress = 1f - Mathf.Clamp01((phaseUntil - Time.time) / Mathf.Max(0.01f, aimWindupDuration));
+        DrawLine(aimProgress, origin, origin + lockedAim * length * progress, 0.09f,
+            new Color(1f, 0.83f, 0.38f, 0.95f));
     }
 
     private void FireBeam()
     {
         sweepCenter = lockedAim;
-        sweepArc = BossPhase == 3 ? 120f : BossPhase == 2 ? 60f : 30f;
+        sweepArc = CurrentSweepArc;
         sweepDuration = BossPhase == 3 ? 1.5f : 1.1f;
         sweepStart = Time.time;
         state = BruteState.BeamFire;
@@ -283,7 +434,8 @@ public class BruteAI : EnemyBase
         if (--comboRemaining > 0)
         {
             lockedAim = AimAtPlayer();
-            phaseUntil = Time.time + 0.32f;
+            aimWindupDuration = 0.32f;
+            phaseUntil = Time.time + aimWindupDuration;
         }
         else if (BossPhase == 3)
         {
@@ -301,6 +453,7 @@ public class BruteAI : EnemyBase
 
     private void BeginBossAttack(Vector2 toPlayer)
     {
+        HideBeamVisuals();
         lockedAim = AimAtPlayer();
         chargeDirection = lockedAim;
         // Rotate through distinct patterns; close-range slams and ranged beams
@@ -336,7 +489,8 @@ public class BruteAI : EnemyBase
                 comboRemaining = 1;
                 break;
         }
-        phaseUntil = Time.time + (BossPhase == 3 ? 0.65f : 0.9f);
+        aimWindupDuration = BossPhase == 3 ? 0.65f : 0.9f;
+        phaseUntil = Time.time + aimWindupDuration;
         StopMotion();
     }
 
@@ -347,7 +501,8 @@ public class BruteAI : EnemyBase
             StopMotion();
             chargeDirection = lockedAim = AimAtPlayer();
             state = BruteState.WindUp;
-            phaseUntil = Time.time + 0.35f;
+            aimWindupDuration = 0.35f;
+            phaseUntil = Time.time + aimWindupDuration;
         }
         else if (isBoss && BossPhase >= 2)
         {
@@ -356,7 +511,8 @@ public class BruteAI : EnemyBase
             state = BruteState.BarrageWindUp;
             comboRemaining = 1;
             volleyIndex = 0;
-            phaseUntil = Time.time + 0.45f;
+            aimWindupDuration = 0.45f;
+            phaseUntil = Time.time + aimWindupDuration;
         }
         else FinishCharge();
     }
@@ -436,6 +592,8 @@ public class BruteAI : EnemyBase
     private void OnDestroy()
     {
         if (warningMaterial != null) Destroy(warningMaterial);
+        if (sweepMaterial != null) Destroy(sweepMaterial);
+        if (sweepMesh != null) Destroy(sweepMesh);
         if (bossSprites != null) foreach (Sprite sprite in bossSprites)
             if (sprite != null) { Destroy(sprite.texture); Destroy(sprite); }
     }
@@ -446,14 +604,14 @@ public class BruteAI : EnemyBase
         if (IsRooted && state != BruteState.Pursue && state != BruteState.Recover)
         {
             SetWarning(false);
-            if (beamLine != null) beamLine.enabled = false;
+            HideBeamVisuals();
             // Root cancels the attack even while the base class is preserving an external impulse.
             state = BruteState.Recover;
             phaseUntil = Time.time + recoveryDuration;
             nextChargeAt = Time.time + (isBoss ? 0.8f : chargeCooldown);
             comboRemaining = 0;
         }
-        if (!CanAct) { SetWarning(false); if (beamLine != null) beamLine.enabled = false; }
+        if (!CanAct) { SetWarning(false); HideBeamVisuals(); }
         base.FixedUpdate();
     }
 
@@ -495,7 +653,7 @@ public class BruteAI : EnemyBase
                 if (isBoss) DrawBeam(false);
                 if (Time.time >= phaseUntil)
                 {
-                    if (beamLine != null) beamLine.enabled = false;
+                    HideBeamVisuals();
                     state = BruteState.Charge;
                     phaseUntil = Time.time + chargeDuration;
                     MoveCharge();
@@ -549,7 +707,7 @@ public class BruteAI : EnemyBase
     private void FinishCharge()
     {
         SetWarning(false);
-        if (beamLine != null) beamLine.enabled = false;
+        HideBeamVisuals();
         state = BruteState.Recover;
         phaseUntil = Time.time + (isBoss ? bossRecovery : recoveryDuration);
         nextChargeAt = Time.time + (isBoss ? (BossPhase == 3 ? 0.75f : 1.15f) : chargeCooldown);
