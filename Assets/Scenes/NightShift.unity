@@ -9303,7 +9303,7 @@ CircleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: -0.2}
-  m_Radius: 0.28
+  m_Radius: 0.19
 --- !u!114 &358417754
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -46447,6 +46447,70 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1944054904}
   m_CullTransparentMesh: 1
+--- !u!1 &1945716505
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1945716507}
+  - component: {fileID: 1945716506}
+  m_Layer: 0
+  m_Name: Warehouse Darkness
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1945716506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1945716505}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f59d652a76725444bb0022481da0f75e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WarehouseDarkness
+  player: {fileID: 358417751}
+  gameCamera: {fileID: 1524068846}
+  environmentalLighting: {fileID: 3114220}
+  darknessShader: {fileID: 4800000, guid: c796c9305387ca740bfcb7ffff101f72, type: 3}
+  darkness: 0.75
+  darknessColor: {r: 0.025, g: 0.035, b: 0.08, a: 1}
+  warehouseSize: {x: 44, y: 32}
+  flashlightEnabled: 1
+  flashlightRange: 10
+  flashlightAngle: 65
+  flashlightStrength: 1
+  playerGlowRadius: 1
+  environmentalLightStrength: 2.5
+  environmentalLightRadius: 1
+  toggleKey: 102
+  flashlightBlockingLayers:
+    serializedVersion: 2
+    m_Bits: 1664
+  flashlightRayCount: 128
+  shadowSoftness: 0.08
+--- !u!4 &1945716507
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1945716505}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1947682498
 GameObject:
   m_ObjectHideFlags: 0
@@ -50230,3 +50294,4 @@ SceneRoots:
   - {fileID: 1102577753}
   - {fileID: 1209530381}
   - {fileID: 3114220}
+  - {fileID: 1945716507}

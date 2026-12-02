@@ -130,8 +130,8 @@ GameObject:
   - component: {fileID: 4671312787426672091}
   - component: {fileID: 7107528338391906760}
   - component: {fileID: 1036760190578412372}
-  - component: {fileID: 464458399838010891}
   - component: {fileID: 4270002316706258860}
+  - component: {fileID: 3462997688945677613}
   m_Layer: 7
   m_Name: GuardBot
   m_TagString: Untagged
@@ -238,8 +238,26 @@ MonoBehaviour:
   firePoint: {fileID: 0}
   fireOffset: 0.45
   attackInterval: 1.2
---- !u!58 &464458399838010891
-CircleCollider2D:
+--- !u!114 &4270002316706258860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1482793148896794501}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0bf4874d27cb324eb23f92fa12d1f77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterVisual
+  body: {fileID: 3900679179151180004}
+  bodySprite: {fileID: 269954337708112859}
+  flipFromVelocity: 1
+  bobRate: 10
+  rootedTint: {r: 0.55, g: 0.75, b: 1, a: 1}
+  windupTint: {r: 1, g: 0.55, b: 0.45, a: 1}
+--- !u!61 &3462997688945677613
+BoxCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -272,26 +290,18 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.16}
-  m_Radius: 0.34
---- !u!114 &4270002316706258860
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1482793148896794501}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0bf4874d27cb324eb23f92fa12d1f77, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterVisual
-  body: {fileID: 3900679179151180004}
-  bodySprite: {fileID: 269954337708112859}
-  flipFromVelocity: 1
-  bobRate: 10
-  rootedTint: {r: 0.55, g: 0.75, b: 1, a: 1}
-  windupTint: {r: 1, g: 0.55, b: 0.45, a: 1}
+  m_Offset: {x: 0, y: -0.11}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.51, y: 0.73}
+  m_EdgeRadius: 0
 --- !u!1 &6382858740822549357
 GameObject:
   m_ObjectHideFlags: 0
