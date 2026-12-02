@@ -395,7 +395,6 @@ public class BruteAI : EnemyBase
             : bossAttackRange;
         float length = DirectionLength(lockedAim, range);
         Vector2 end = origin + lockedAim * length;
-        Vector2 normal = new Vector2(-lockedAim.y, lockedAim.x);
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 19f);
 
         if (firing)
@@ -413,28 +412,10 @@ public class BruteAI : EnemyBase
             return;
         }
 
-        beamCore.enabled = false;
-        bool sweeping = state == BruteState.BeamWindUp;
-        if (sweeping) DrawSweepPreview(pulse);
-        else { sweepOutline.enabled = false; sweepRenderer.enabled = false; }
-        float halfWidth = state == BruteState.WindUp ? 0.65f : beamHalfWidth;
-        Color strip = aimColor;
-        strip.a = 0.10f + pulse * 0.07f;
-        DrawLine(beamGlow, origin, end, halfWidth * 2f, strip);
-        Color edgeColor = aimColor;
-        edgeColor.a = 0.45f + pulse * 0.4f;
-        // Rails follow the warning corridor, with each edge clipped to cover.
-        Vector2 left = origin + normal * halfWidth;
-        Vector2 right = origin - normal * halfWidth;
-        int mask = LayerMask.GetMask("World", "Prop");
-        RaycastHit2D leftHit = Physics2D.Raycast(left, lockedAim, length, mask);
-        RaycastHit2D rightHit = Physics2D.Raycast(right, lockedAim, length, mask);
-        DrawLine(aimRailLeft, left, left + lockedAim * (leftHit.collider != null ? leftHit.distance : length), 0.022f, edgeColor);
-        DrawLine(aimRailRight, right, right + lockedAim * (rightHit.collider != null ? rightHit.distance : length), 0.022f, edgeColor);
-        DrawLine(beamLine, origin, end, 0.018f, new Color(1f, 0.5f, 0.2f, 0.7f));
-        float progress = 1f - Mathf.Clamp01((phaseUntil - Time.time) / Mathf.Max(0.01f, aimWindupDuration));
-        DrawLine(aimProgress, origin, origin + lockedAim * length * progress, 0.04f,
-            new Color(1f, 0.83f, 0.38f, 0.95f));
+        // Only the fan-shaped sweep preview remains during laser windup.
+        HideBeamVisuals();
+        if (state == BruteState.BeamWindUp)
+            DrawSweepPreview(pulse);
     }
 
     private void FireBeam()
