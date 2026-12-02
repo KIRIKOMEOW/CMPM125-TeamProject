@@ -344,7 +344,7 @@ public class BruteAI : EnemyBase
             float chase = Mathf.Clamp01(1f - Mathf.Abs((i + 1f) / count - progress) * 4f);
             color.a = 0.45f + 0.55f * chase;
             arrow.startColor = arrow.endColor = color;
-            arrow.startWidth = arrow.endWidth = 0.10f + 0.035f * chase;
+            arrow.startWidth = arrow.endWidth = 0.045f + 0.015f * chase;
             arrow.SetPosition(0, tail + normal * halfWidth);
             arrow.SetPosition(1, tip);
             arrow.SetPosition(2, tail - normal * halfWidth);
@@ -379,7 +379,7 @@ public class BruteAI : EnemyBase
         sweepRenderer.enabled = true;
         Color edge = aimColor;
         edge.a = 0.35f + 0.35f * pulse;
-        sweepOutline.startWidth = sweepOutline.endWidth = 0.045f;
+        sweepOutline.startWidth = sweepOutline.endWidth = 0.022f;
         sweepOutline.startColor = sweepOutline.endColor = edge;
         sweepOutline.enabled = true;
     }
@@ -429,11 +429,11 @@ public class BruteAI : EnemyBase
         int mask = LayerMask.GetMask("World", "Prop");
         RaycastHit2D leftHit = Physics2D.Raycast(left, lockedAim, length, mask);
         RaycastHit2D rightHit = Physics2D.Raycast(right, lockedAim, length, mask);
-        DrawLine(aimRailLeft, left, left + lockedAim * (leftHit.collider != null ? leftHit.distance : length), 0.045f, edgeColor);
-        DrawLine(aimRailRight, right, right + lockedAim * (rightHit.collider != null ? rightHit.distance : length), 0.045f, edgeColor);
-        DrawLine(beamLine, origin, end, 0.035f, new Color(1f, 0.5f, 0.2f, 0.7f));
+        DrawLine(aimRailLeft, left, left + lockedAim * (leftHit.collider != null ? leftHit.distance : length), 0.022f, edgeColor);
+        DrawLine(aimRailRight, right, right + lockedAim * (rightHit.collider != null ? rightHit.distance : length), 0.022f, edgeColor);
+        DrawLine(beamLine, origin, end, 0.018f, new Color(1f, 0.5f, 0.2f, 0.7f));
         float progress = 1f - Mathf.Clamp01((phaseUntil - Time.time) / Mathf.Max(0.01f, aimWindupDuration));
-        DrawLine(aimProgress, origin, origin + lockedAim * length * progress, 0.09f,
+        DrawLine(aimProgress, origin, origin + lockedAim * length * progress, 0.04f,
             new Color(1f, 0.83f, 0.38f, 0.95f));
     }
 
