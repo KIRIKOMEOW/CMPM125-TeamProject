@@ -17,6 +17,15 @@ public class GameManager : MonoBehaviour
     [Header("Wave Timing")]
     [SerializeField] private float waveClearDelay = 3f;
 
+#if UNITY_EDITOR
+    [Header("Editor Testing")]
+    [Tooltip("Start or restart directly at the final boss, skipping all regular waves and enemies. Editor only.")]
+    [SerializeField] private bool bossTestMode = false;
+    public bool BossTestMode => bossTestMode;
+#else
+    public bool BossTestMode => false;
+#endif
+
     private bool waveIsClearing;
     private int damageBatchDepth;
     private bool playerDeathPending;
@@ -85,7 +94,7 @@ public class GameManager : MonoBehaviour
             return;
 
         ResetRun();
-        BeginWave(1);
+        BeginWave(BossTestMode ? TotalWaves : 1);
     }
 
     public void PauseGame()
@@ -109,7 +118,7 @@ public class GameManager : MonoBehaviour
     public void RestartGame()
     {
         ResetRun();
-        BeginWave(1);
+        BeginWave(BossTestMode ? TotalWaves : 1);
     }
 
     public void ReturnToMainMenu()
