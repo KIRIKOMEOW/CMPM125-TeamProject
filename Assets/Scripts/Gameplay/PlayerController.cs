@@ -40,6 +40,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     private Vector2 spawnPosition;
     private Vector2 moveInput;
     private float throwRemaining;
+    private float nextEmptyAmmoSound;
     private float knockbackRemaining;
     private int startingMaxHP;
     private float startingMoveSpeed;
@@ -142,7 +143,11 @@ public class PlayerController : MonoBehaviour, IDamageable
             if (!rightMouseHeld) waitForRightMouseRelease = false;
             return;
         }
-        if (rightMouseHeld) TryFanThrow();
+        if (rightMouseHeld)
+        {
+            if (FanThrowUnlocked && BladesInHand < 3) PlayEmptyAmmo();
+            else TryFanThrow();
+        }
     }
 
     private void HandleThrowInput(bool leftMouseHeld)
@@ -153,7 +158,19 @@ public class PlayerController : MonoBehaviour, IDamageable
             if (!leftMouseHeld) waitForMouseRelease = false;
             return;
         }
-        if (leftMouseHeld) TryThrow();
+        if (leftMouseHeld)
+        {
+            if (BladesInHand == 0) PlayEmptyAmmo();
+            else TryThrow();
+        }
+    }
+
+    private void PlayEmptyAmmo()
+    {
+        // Held fire repeats at a controlled rate rather than every frame.
+        if (Time.unscaledTime < nextEmptyAmmoSound) return;
+        nextEmptyAmmoSound = Time.unscaledTime + 0.25f;
+        AudioManager.Instance?.PlaySfx(SfxId.EmptyAmmo, 0.04f);
     }
 
     private void FixedUpdate()
@@ -328,6 +345,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         BladesInHand = maxBlades;
         moveInput = Vector2.zero;
         throwRemaining = 0f;
+        nextEmptyAmmoSound = 0f;
         knockbackRemaining = 0f;
         waitForMouseRelease = true;
         waitForRightMouseRelease = true;

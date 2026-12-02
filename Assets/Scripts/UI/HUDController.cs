@@ -38,6 +38,12 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Image hurtOverlay;
     [SerializeField] private float hurtFadeTime = 0.45f;
 
+    private RectTransform bossPanel;
+    private Image bossFill;
+    private Text bossTitle, bossPhase, bossValue;
+    private BruteAI displayedBoss;
+    private float nextBossSearch;
+
     private float bannerUntil;
     private float hurtAlpha;
     private int currentWave;
@@ -69,6 +75,8 @@ public class HUDController : MonoBehaviour
         }
         RefreshPips();
         RefreshText();
+        nextBossSearch = 0f;
+        RefreshBossPanel();
     }
 
     private void OnDisable()
@@ -90,6 +98,7 @@ public class HUDController : MonoBehaviour
 
     private void Update()
     {
+        RefreshBossPanel();
         // Unscaled so the banner, red edge and pip pulse still animate during hit stop.
         if (bannerGroup != null && bannerGroup.alpha > 0f)
             bannerGroup.alpha = Mathf.Clamp01((bannerUntil - Time.unscaledTime) / 0.4f);
@@ -106,6 +115,130 @@ public class HUDController : MonoBehaviour
             float pulse = 0.65f + 0.35f * Mathf.Sin(Time.unscaledTime * 6f);
             wavePips[index].color = new Color(1f, 1f, 1f, pulse);
         }
+    }
+
+    private void RefreshBossPanel()
+    {
+        bool playing = GameManager.Instance != null &&
+            GameManager.Instance.State == GameState.Playing &&
+            GameManager.Instance.CurrentWave == GameManager.TotalWaves;
+        if (playing && (displayedBoss == null || !displayedBoss.isActiveAndEnabled ||
+            !displayedBoss.IsBoss || displayedBoss.Health == null || displayedBoss.Health.IsDead))
+        {
+            displayedBoss = null;
+            if (Time.unscaledTime >= nextBossSearch)
+            {
+                nextBossSearch = Time.unscaledTime + 0.2f;
+                foreach (BruteAI brute in FindObjectsByType<BruteAI>(FindObjectsSortMode.None))
+                    if (brute.IsBoss && brute.Health != null && !brute.Health.IsDead)
+                    {
+                        displayedBoss = brute;
+                        break;
+                    }
+            }
+        }
+
+        bool show = playing && displayedBoss != null;
+        if (!show)
+        {
+            if (bossPanel != null) bossPanel.gameObject.SetActive(false);
+            if (!playing) displayedBoss = null;
+            return;
+        }
+
+        if (bossPanel == null) BuildBossPanel();
+        bossPanel.gameObject.SetActive(true);
+        int hp = displayedBoss.Health.CurrentHP;
+        int max = displayedBoss.Health.MaxHP;
+        float fraction = max > 0 ? Mathf.Clamp01((float)hp / max) : 0f;
+        int phase = displayedBoss.BossPhase;
+        bossFill.fillAmount = fraction;
+        bossFill.color = new Color32(220, 56, 70, 255);
+        bossTitle.font = bossPhase.font = bossValue.font = Loc.Font;
+        bool chinese = Loc.Current == Language.Chinese;
+        bossTitle.text = chinese ? "安保监察者" : "SECURITY OVERSEER";
+        bossPhase.text = chinese ? $"阶段 {phase}/3" : $"PHASE {phase}/3";
+        bossValue.text = $"{hp}/{max}";
+    }
+
+    private void BuildBossPanel()
+    {
+        // Reuse the actual HUD artwork, not a separate GUI skin.
+        Image status = transform.Find("Status")?.GetComponent<Image>();
+        Image hpBackground = healthFill != null ? healthFill.transform.parent.GetComponent<Image>() : null;
+        Image panel = BossImage(transform, "Boss HUD", status != null ? status.sprite : null,
+            status != null ? status.color : new Color32(20, 18, 32, 240),
+            new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(300f, 44f));
+        bossPanel = panel.rectTransform;
+        if (status != null) panel.type = status.type;
+
+        Color accent = new Color32(255, 160, 60, 255);
+        Color text = new Color32(230, 234, 245, 255);
+        bossTitle = BossText(bossPanel, "Boss Name", new Vector2(-42f, 12f),
+            new Vector2(202f, 13f), 10, accent, TextAnchor.MiddleLeft);
+        bossPhase = BossText(bossPanel, "Phase", new Vector2(105f, 12f),
+            new Vector2(80f, 13f), 8, new Color32(150, 160, 190, 255), TextAnchor.MiddleRight);
+
+        Image track = BossImage(bossPanel, "HP Bar", hpBackground != null ? hpBackground.sprite : null,
+            hpBackground != null ? hpBackground.color : new Color32(32, 24, 42, 255),
+            new Vector2(0.5f, 0.5f), new Vector2(0f, -2f), new Vector2(284f, 12f));
+        if (hpBackground != null) track.type = hpBackground.type;
+        bossFill = BossImage(track.rectTransform, "Fill", healthFill != null ? healthFill.sprite : null,
+            new Color32(220, 56, 70, 255), new Vector2(0.5f, 0.5f),
+            Vector2.zero, new Vector2(280f, 8f));
+        bossFill.type = Image.Type.Filled;
+        bossFill.fillMethod = Image.FillMethod.Horizontal;
+        bossFill.fillOrigin = 0;
+
+        // Mark the phase thresholds on the same health scale.
+        foreach (float threshold in new[] { 0.30f, 0.65f })
+            BossImage(track.rectTransform, "Phase Threshold", null, new Color32(20, 18, 32, 255),
+                new Vector2(0.5f, 0.5f), new Vector2((threshold - 0.5f) * 280f, 0f), new Vector2(1f, 8f));
+        bossValue = BossText(bossPanel, "HP Value", new Vector2(0f, -15f),
+            new Vector2(284f, 10f), 8, text, TextAnchor.MiddleCenter);
+    }
+
+    private static RectTransform BossRect(Transform parent, string name, Vector2 anchor,
+        Vector2 position, Vector2 size)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform));
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.SetParent(parent, false);
+        rect.anchorMin = rect.anchorMax = anchor;
+        rect.pivot = new Vector2(0.5f, anchor.y == 0f ? 0f : 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = size;
+        return rect;
+    }
+
+    private static Image BossImage(Transform parent, string name, Sprite sprite, Color color,
+        Vector2 anchor, Vector2 position, Vector2 size)
+    {
+        Image image = BossRect(parent, name, anchor, position, size).gameObject.AddComponent<Image>();
+        image.sprite = sprite;
+        image.color = color;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private static Text BossText(Transform parent, string name, Vector2 position, Vector2 size,
+        int fontSize, Color color, TextAnchor alignment)
+    {
+        Text label = BossRect(parent, name, new Vector2(0.5f, 0.5f), position, size)
+            .gameObject.AddComponent<Text>();
+        label.font = Loc.Font;
+        label.fontSize = fontSize;
+        label.fontStyle = FontStyle.Bold;
+        label.color = color;
+        label.alignment = alignment;
+        label.resizeTextForBestFit = true;
+        label.resizeTextMinSize = 5;
+        label.resizeTextMaxSize = fontSize;
+        label.raycastTarget = false;
+        Outline outline = label.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0.08f, 0.07f, 0.12f, 1f);
+        outline.effectDistance = new Vector2(1f, -1f);
+        return label;
     }
 
     private void OnHealthChanged(int current, int max)
@@ -163,6 +296,9 @@ public class HUDController : MonoBehaviour
 
     private void OnRunReset()
     {
+        displayedBoss = null;
+        nextBossSearch = 0f;
+        if (bossPanel != null) bossPanel.gameObject.SetActive(false);
         currentWave = 0;
         clearedWave = 0;
         RefreshPips();
