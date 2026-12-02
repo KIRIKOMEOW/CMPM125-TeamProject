@@ -421,6 +421,20 @@ MonoBehaviour:
     m_Bits: 1536
   contactDamage: 20
   contactKnockback: 6
+  bossMaxHP: 1200
+  bossScale: 1.65
+  slamRadius: 4
+  bossAttackRange: 14
+  beamHalfWidth: 0.2
+  bossContactDamage: 30
+  bossBeamDamage: 35
+  bossChargeSpeed: 15
+  bombardRadius: 1.8
+  bossRecovery: 0.6
+  aimColor: {r: 1, g: 0.26, b: 0.12, a: 1}
+  laserColor: {r: 1, g: 0.28, b: 0.06, a: 1}
+  laserGlowScale: 1.3
+  chargeWarningColor: {r: 1, g: 0.73, b: 0.16, a: 1}
 --- !u!114 &6887294373984890748
 MonoBehaviour:
   m_ObjectHideFlags: 0
