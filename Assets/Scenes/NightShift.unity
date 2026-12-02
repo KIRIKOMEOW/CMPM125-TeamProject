@@ -45082,6 +45082,7 @@ MonoBehaviour:
   - {fileID: 192335586}
   player: {fileID: 358417750}
   minimumSpawnDistance: 8
+  bossSpawnPosition: {x: 11.48, y: -8.49}
   spawnInterval: 1.5
   enemiesPerBurst: 3
 --- !u!114 &1870290944
@@ -45170,6 +45171,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   player: {fileID: 358417750}
   waveClearDelay: 3
+  bossTestMode: 1
 --- !u!4 &1870290948
 Transform:
   m_ObjectHideFlags: 0
