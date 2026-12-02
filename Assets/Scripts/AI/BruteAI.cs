@@ -53,6 +53,8 @@ public class BruteAI : EnemyBase
     [SerializeField] private Color laserColor = new Color(1f, 0.28f, 0.06f, 1f);
     [SerializeField, Range(0.5f, 2f)] private float laserGlowScale = 1.3f;
     private LineRenderer beamLine, beamGlow, beamCore, aimRailLeft, aimRailRight, sweepOutline, aimProgress;
+    [SerializeField] private Color chargeWarningColor = new Color(1f, 0.73f, 0.16f, 1f);
+    private readonly LineRenderer[] chargeChevrons = new LineRenderer[12];
     private Mesh sweepMesh;
     private MeshRenderer sweepRenderer;
     private Material sweepMaterial;
@@ -293,11 +295,61 @@ public class BruteAI : EnemyBase
 
     private void HideBeamVisuals()
     {
+        HideChargeWarning();
         if (beamLine == null) return;
         beamLine.enabled = beamGlow.enabled = beamCore.enabled = false;
         aimRailLeft.enabled = aimRailRight.enabled = aimProgress.enabled = false;
         sweepOutline.enabled = false;
         sweepRenderer.enabled = false;
+    }
+
+    private void HideChargeWarning()
+    {
+        foreach (LineRenderer arrow in chargeChevrons)
+            if (arrow != null) arrow.enabled = false;
+    }
+
+    private void DrawChargeWarning()
+    {
+        HideBeamVisuals();
+        if (!EnsureBeamVisuals()) return;
+        Vector2 origin = Body.position;
+        Vector2 direction = chargeDirection;
+        Vector2 normal = new Vector2(-direction.y, direction.x);
+        float speed = bossChargeSpeed * (bruteMoveSpeed > 0.0001f ? MoveSpeed / bruteMoveSpeed : 1f)
+            * (BossPhase == 3 ? 1.2f : 1f);
+        float length = DirectionLength(direction, speed * chargeDuration);
+        float halfWidth = 0.55f;
+        Collider2D collider = GetComponent<Collider2D>();
+        if (collider != null) halfWidth = Mathf.Max(0.35f, Mathf.Max(collider.bounds.extents.x, collider.bounds.extents.y) * 0.8f);
+        float progress = 1f - Mathf.Clamp01((phaseUntil - Time.time) / Mathf.Max(0.01f, aimWindupDuration));
+        Color baseColor = chargeWarningColor;
+        baseColor.a = 0.10f + progress * 0.10f;
+        DrawLine(beamGlow, origin, origin + direction * length, halfWidth * 2f, baseColor);
+        // Repeating industrial chevrons point along the dash, rather than a laser sight.
+        int count = Mathf.Clamp(Mathf.FloorToInt(length / 0.85f), 0, chargeChevrons.Length);
+        for (int i = 0; i < count; i++)
+        {
+            if (chargeChevrons[i] == null)
+            {
+                chargeChevrons[i] = CreateBeamLayer("Overseer Dash Chevron " + i, 108);
+                chargeChevrons[i].positionCount = 3;
+            }
+            LineRenderer arrow = chargeChevrons[i];
+            float tipDistance = (i + 1f) * length / (count + 0.4f);
+            float tailDistance = Mathf.Max(0f, tipDistance - 0.45f);
+            Vector2 tip = origin + direction * tipDistance;
+            Vector2 tail = origin + direction * tailDistance;
+            Color color = chargeWarningColor;
+            float chase = Mathf.Clamp01(1f - Mathf.Abs((i + 1f) / count - progress) * 4f);
+            color.a = 0.45f + 0.55f * chase;
+            arrow.startColor = arrow.endColor = color;
+            arrow.startWidth = arrow.endWidth = 0.10f + 0.035f * chase;
+            arrow.SetPosition(0, tail + normal * halfWidth);
+            arrow.SetPosition(1, tip);
+            arrow.SetPosition(2, tail - normal * halfWidth);
+            arrow.enabled = true;
+        }
     }
 
     private void DrawSweepPreview(float pulse)
@@ -650,7 +702,7 @@ public class BruteAI : EnemyBase
                 break;
             case BruteState.WindUp:
                 StopMotion();
-                if (isBoss) DrawBeam(false);
+                if (isBoss) DrawChargeWarning();
                 if (Time.time >= phaseUntil)
                 {
                     HideBeamVisuals();
@@ -672,7 +724,7 @@ public class BruteAI : EnemyBase
                 break;
             case BruteState.BarrageWindUp:
                 StopMotion();
-                DrawBeam(false);
+                HideBeamVisuals();
                 if (Time.time >= phaseUntil) FireBarrage();
                 break;
             case BruteState.BeamWindUp:
