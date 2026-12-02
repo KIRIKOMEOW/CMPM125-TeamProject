@@ -59,6 +59,7 @@ public class BruteAI : EnemyBase
     [SerializeField, Range(0.5f, 2f)] private float laserGlowScale = 1.3f;
     private LineRenderer beamLine, beamGlow, beamCore, aimRailLeft, aimRailRight, sweepOutline, aimProgress;
     [SerializeField] private Color chargeWarningColor = new Color(1f, 0.73f, 0.16f, 1f);
+    [SerializeField, Range(0.2f, 1f)] private float chargeWarningWidthScale = 0.55f;
     private readonly LineRenderer[] chargeChevrons = new LineRenderer[12];
     // Each narrow strip is clipped independently so the beam follows corners
     // and curved colliders instead of using one flat center-ray endpoint.
@@ -372,9 +373,14 @@ public class BruteAI : EnemyBase
 
     private void DrawClippedLaserLayer(int layer, Vector2 origin, float width, Color color)
     {
+        DrawClippedStripLayer(layer, origin, lockedAim, width, color, Mathf.Infinity);
+    }
+
+    private void DrawClippedStripLayer(int layer, Vector2 origin, Vector2 direction, float width, Color color, float range)
+    {
         MeshRenderer renderer = laserRenderers[layer];
         Mesh mesh = laserMeshes[layer];
-        Vector2 normal = new Vector2(-lockedAim.y, lockedAim.x);
+        Vector2 normal = new Vector2(-direction.y, direction.x);
         Transform space = renderer.transform;
         int mask = LayerMask.GetMask("World", "Prop");
         for (int i = 0; i < LaserStrips; i++)
@@ -384,12 +390,12 @@ public class BruteAI : EnemyBase
             Vector2 startA = origin + normal * a;
             Vector2 startB = origin + normal * b;
             Vector2 middle = (startA + startB) * 0.5f;
-            RaycastHit2D hit = Physics2D.Raycast(middle, lockedAim, Mathf.Infinity, mask);
-            float distance = hit.collider == null ? OpenLaserVisualDistance : Mathf.Max(0f, hit.distance - 0.005f);
+            RaycastHit2D hit = Physics2D.Raycast(middle, direction, range, mask);
+            float distance = hit.collider == null ? (float.IsInfinity(range) ? OpenLaserVisualDistance : range) : Mathf.Max(0f, hit.distance - 0.005f);
             int v = i * 4;
             laserVertices[v] = space.InverseTransformPoint(startA);
-            laserVertices[v + 1] = space.InverseTransformPoint(startA + lockedAim * distance);
-            laserVertices[v + 2] = space.InverseTransformPoint(startB + lockedAim * distance);
+            laserVertices[v + 1] = space.InverseTransformPoint(startA + direction * distance);
+            laserVertices[v + 2] = space.InverseTransformPoint(startB + direction * distance);
             laserVertices[v + 3] = space.InverseTransformPoint(startB);
             for (int j = 0; j < 4; j++) laserColors[v + j] = color;
         }
@@ -437,14 +443,28 @@ public class BruteAI : EnemyBase
         Vector2 normal = new Vector2(-direction.y, direction.x);
         float speed = bossChargeSpeed * (bruteMoveSpeed > 0.0001f ? MoveSpeed / bruteMoveSpeed : 1f)
             * (BossPhase == 3 ? 1.2f : 1f);
-        float length = DirectionLength(direction, speed * chargeDuration);
+        float range = speed * chargeDuration;
+        float length = DirectionLength(direction, range);
         float halfWidth = 0.55f;
         Collider2D collider = GetComponent<Collider2D>();
         if (collider != null) halfWidth = Mathf.Max(0.35f, Mathf.Max(collider.bounds.extents.x, collider.bounds.extents.y) * 0.8f);
+        halfWidth *= chargeWarningWidthScale;
         float progress = 1f - Mathf.Clamp01((phaseUntil - Time.time) / Mathf.Max(0.01f, aimWindupDuration));
         Color baseColor = chargeWarningColor;
         baseColor.a = 0.10f + progress * 0.10f;
-        DrawLine(beamGlow, origin, origin + direction * length, halfWidth * 2f, baseColor);
+        if (EnsureLaserMeshes())
+            DrawClippedStripLayer(0, origin, direction, halfWidth * 2f, baseColor, range);
+        else
+            DrawLine(beamGlow, origin, origin + direction * length, halfWidth * 2f, baseColor);
+
+        // Keep complete chevrons in the portion of the corridor clear across its width.
+        // The translucent strip can extend farther on either side to match the obstacle.
+        for (int i = 0; i <= LaserStrips; i++)
+        {
+            float offset = Mathf.Lerp(-halfWidth, halfWidth, i / (float)LaserStrips);
+            length = Mathf.Min(length, DirectionLength(origin + normal * offset, direction, range));
+        }
+        length = Mathf.Max(0f, length - 0.035f);
         // Repeating industrial chevrons point along the dash, rather than a laser sight.
         int count = Mathf.Clamp(Mathf.FloorToInt(length / 0.85f), 0, chargeChevrons.Length);
         for (int i = 0; i < count; i++)
@@ -456,14 +476,14 @@ public class BruteAI : EnemyBase
             }
             LineRenderer arrow = chargeChevrons[i];
             float tipDistance = (i + 1f) * length / (count + 0.4f);
-            float tailDistance = Mathf.Max(0f, tipDistance - 0.45f);
+            float tailDistance = Mathf.Max(0f, tipDistance - 0.32f);
             Vector2 tip = origin + direction * tipDistance;
             Vector2 tail = origin + direction * tailDistance;
             Color color = chargeWarningColor;
             float chase = Mathf.Clamp01(1f - Mathf.Abs((i + 1f) / count - progress) * 4f);
             color.a = 0.45f + 0.55f * chase;
             arrow.startColor = arrow.endColor = color;
-            arrow.startWidth = arrow.endWidth = 0.045f + 0.015f * chase;
+            arrow.startWidth = arrow.endWidth = 0.026f + 0.009f * chase;
             arrow.SetPosition(0, tail + normal * halfWidth);
             arrow.SetPosition(1, tip);
             arrow.SetPosition(2, tail - normal * halfWidth);
