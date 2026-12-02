@@ -60,11 +60,7 @@ public class BruteAI : EnemyBase
     private LineRenderer beamLine, beamGlow, beamCore, aimRailLeft, aimRailRight, sweepOutline, aimProgress;
     [SerializeField] private Color chargeWarningColor = new Color(1f, 0.73f, 0.16f, 1f);
     [SerializeField, Range(0.2f, 1f)] private float chargeWarningWidthScale = 0.55f;
-    [SerializeField] private Color chargeLandingColor = new Color(1f, 0.43f, 0.10f, 1f);
-    private SpriteRenderer chargeLandingMarker;
-    private Sprite chargeLandingSprite, chargeChevronSprite;
     private readonly RaycastHit2D[] chargeLandingHits = new RaycastHit2D[32];
-    private readonly SpriteRenderer[] chargeChevrons = new SpriteRenderer[12];
     // Each narrow strip is clipped independently so the beam follows corners
     // and curved colliders instead of using one flat center-ray endpoint.
     private const int LaserStrips = 48;
@@ -423,90 +419,12 @@ public class BruteAI : EnemyBase
 
     private void HideBeamVisuals()
     {
-        HideChargeWarning();
         HideLaserMeshes();
         if (beamLine == null) return;
         beamLine.enabled = beamGlow.enabled = beamCore.enabled = false;
         aimRailLeft.enabled = aimRailRight.enabled = aimProgress.enabled = false;
         sweepOutline.enabled = false;
         sweepRenderer.enabled = false;
-    }
-
-    private void HideChargeWarning()
-    {
-        if (chargeLandingMarker != null) chargeLandingMarker.enabled = false;
-        foreach (SpriteRenderer arrow in chargeChevrons)
-            if (arrow != null) arrow.enabled = false;
-    }
-
-    private Sprite CreateChargeDecal(bool landing)
-    {
-        int n = landing ? 64 : 32;
-        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
-        tex.name = landing ? "Overseer Landing Reticle" : "Overseer Hazard Arrow";
-        tex.filterMode = FilterMode.Point;
-        tex.wrapMode = TextureWrapMode.Clamp;
-        Color32[] pixels = new Color32[n * n];
-        for (int y = 0; y < n; y++)
-        for (int x = 0; x < n; x++)
-        {
-            float u = (x + 0.5f) / n * 2f - 1f;
-            float v = (y + 0.5f) / n * 2f - 1f;
-            float absY = Mathf.Abs(v);
-            Color32 c = new Color32(0, 0, 0, 0);
-            if (landing)
-            {
-                float r = new Vector2(u, v).magnitude;
-                float angle = Mathf.Atan2(v, u) * Mathf.Rad2Deg;
-                float sector = Mathf.Abs(Mathf.Repeat(angle + 45f, 90f) - 45f);
-                // Subtle solid footprint and four heavy, segmented locking brackets.
-                if (r < 0.86f) c = new Color32(255, 255, 255, 24);
-                if (r >= 0.76f && r <= 0.92f && sector > 13f)
-                    c = new Color32(255, 255, 255, 225);
-                if (r >= 0.52f && r <= 0.57f && sector < 12f)
-                    c = new Color32(255, 255, 255, 150);
-                // Center diamond instead of a large crossed-out circle.
-                float diamond = Mathf.Abs(u) + absY;
-                if (diamond < 0.16f) c = new Color32(255, 255, 255, 245);
-                else if (diamond < 0.25f) c = new Color32(255, 255, 255, 90);
-            }
-            else
-            {
-                // Filled forward-pointing chevron, with a shaded trailing edge.
-                float front = 0.85f - absY * 1.15f;
-                if (absY < 0.82f && u <= front && u >= front - 0.48f)
-                {
-                    byte alpha = (byte)(u > front - 0.17f ? 255 : 185);
-                    c = new Color32(255, 255, 255, alpha);
-                }
-            }
-            pixels[y * n + x] = c;
-        }
-        tex.SetPixels32(pixels);
-        tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
-    }
-
-    private SpriteRenderer CreateChargeDecalRenderer(string label, Sprite sprite, int order)
-    {
-        GameObject go = new GameObject(label);
-        go.transform.SetParent(transform, false);
-        SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite;
-        renderer.sortingOrder = order;
-        renderer.enabled = false;
-        return renderer;
-    }
-
-    private void PlaceChargeDecal(SpriteRenderer renderer, Vector2 position, Vector2 size, float angle, Color color)
-    {
-        renderer.transform.position = new Vector3(position.x, position.y, transform.position.z);
-        renderer.transform.rotation = Quaternion.Euler(0f, 0f, angle);
-        Vector3 scale = transform.lossyScale;
-        renderer.transform.localScale = new Vector3(size.x / Mathf.Max(0.001f, Mathf.Abs(scale.x)),
-            size.y / Mathf.Max(0.001f, Mathf.Abs(scale.y)), 1f);
-        renderer.color = color;
-        renderer.enabled = true;
     }
 
     private float PredictChargeLanding(Vector2 direction, float range, Collider2D collider)
@@ -526,82 +444,61 @@ public class BruteAI : EnemyBase
         return distance;
     }
 
-    private void DrawChargeLanding(Vector2 destination, Collider2D collider, float progress)
-    {
-        if (chargeLandingMarker == null)
-        {
-            chargeLandingSprite = CreateChargeDecal(true);
-            chargeLandingMarker = CreateChargeDecalRenderer("Overseer Landing Lock", chargeLandingSprite, 109);
-        }
-        Vector2 center = destination;
-        Vector2 extents = new Vector2(0.65f, 0.8f);
-        if (collider != null)
-        {
-            center += (Vector2)collider.bounds.center - Body.position;
-            extents = (Vector2)collider.bounds.extents;
-        }
-        Vector2 size = new Vector2(Mathf.Max(0.3f, extents.x * 2f), Mathf.Max(0.3f, extents.y * 2f));
-        Color color = Color.Lerp(chargeLandingColor, chargeWarningColor, 0.38f);
-        color.a = 0.72f + 0.28f * progress;
-        PlaceChargeDecal(chargeLandingMarker, center, size, 0f, color);
-    }
-
     private void DrawChargeWarning()
     {
         HideBeamVisuals();
-        if (!EnsureBeamVisuals()) return;
+        if (!EnsureBeamVisuals() || !EnsureLaserMeshes()) return;
+
         Vector2 origin = Body.position;
         Vector2 direction = chargeDirection;
         Vector2 normal = new Vector2(-direction.y, direction.x);
         float speed = bossChargeSpeed * (bruteMoveSpeed > 0.0001f ? MoveSpeed / bruteMoveSpeed : 1f)
             * (BossPhase == 3 ? 1.2f : 1f);
-        // Rigidbody damping reduces the distance covered by each physics step.
-        // Match the existing dash velocity and fixed-step integration without changing gameplay.
         float range = speed * chargeDuration / (1f + Body.linearDamping * Time.fixedDeltaTime);
-        float length = DirectionLength(direction, range);
-        float halfWidth = 0.55f;
         Collider2D collider = GetComponent<Collider2D>();
-        if (collider != null) halfWidth = Mathf.Max(0.35f, Mathf.Max(collider.bounds.extents.x, collider.bounds.extents.y) * 0.8f);
         float landingDistance = PredictChargeLanding(direction, range, collider);
-        halfWidth *= chargeWarningWidthScale;
+        float bodyHalfWidth = collider != null
+            ? Mathf.Max(0.35f, Mathf.Max(collider.bounds.extents.x, collider.bounds.extents.y) * 0.8f)
+            : 0.55f;
+        float shaftHalfWidth = bodyHalfWidth * chargeWarningWidthScale * 0.55f;
+        float headHalfWidth = bodyHalfWidth * 0.85f;
+        float headLength = Mathf.Min(landingDistance * 0.48f, Mathf.Max(0.45f, headHalfWidth * 1.5f));
+        float neck = Mathf.Max(0f, landingDistance - headLength);
         float progress = 1f - Mathf.Clamp01((phaseUntil - Time.time) / Mathf.Max(0.01f, aimWindupDuration));
-        Color baseColor = chargeWarningColor;
-        baseColor.a = 0.045f + progress * 0.045f;
-        if (EnsureLaserMeshes())
-            DrawClippedStripLayer(0, origin, direction, halfWidth * 2f, baseColor, landingDistance);
-        else
-            DrawLine(beamGlow, origin, origin + direction * Mathf.Min(length, landingDistance), halfWidth * 2f, baseColor);
+        Color color = chargeWarningColor;
+        color.a = 0.14f + progress * 0.10f;
 
-        // Keep complete chevrons in the portion of the corridor clear across its width.
-        // The translucent strip can extend farther on either side to match the obstacle.
-        for (int i = 0; i <= LaserStrips; i++)
+        // A single connected arrow silhouette: no stacked decals or reticle.
+        // Its tip marks the predicted stopping position. Sample the full width
+        // against obstacles, including the wider arrowhead.
+        MeshRenderer renderer = laserRenderers[0];
+        Mesh mesh = laserMeshes[0];
+        Transform space = renderer.transform;
+        int mask = LayerMask.GetMask("World", "Prop");
+        for (int i = 0; i < LaserStrips; i++)
         {
-            float offset = Mathf.Lerp(-halfWidth, halfWidth, i / (float)LaserStrips);
-            length = Mathf.Min(length, DirectionLength(origin + normal * offset, direction, range));
+            float left = Mathf.Lerp(-headHalfWidth, headHalfWidth, i / (float)LaserStrips);
+            float right = Mathf.Lerp(-headHalfWidth, headHalfWidth, (i + 1f) / LaserStrips);
+            float mid = (left + right) * 0.5f;
+            float start = Mathf.Abs(mid) <= shaftHalfWidth ? 0f : neck;
+            float end = landingDistance - headLength * Mathf.Abs(mid) / Mathf.Max(0.001f, headHalfWidth);
+            RaycastHit2D hit = Physics2D.Raycast(origin + normal * mid, direction, landingDistance, mask);
+            if (hit.collider != null) end = Mathf.Min(end, Mathf.Max(0f, hit.distance - 0.005f));
+            start = Mathf.Min(start, end);
+            int v = i * 4;
+            laserVertices[v] = space.InverseTransformPoint(origin + normal * left + direction * start);
+            laserVertices[v + 1] = space.InverseTransformPoint(origin + normal * left + direction * end);
+            laserVertices[v + 2] = space.InverseTransformPoint(origin + normal * right + direction * end);
+            laserVertices[v + 3] = space.InverseTransformPoint(origin + normal * right + direction * start);
+            for (int j = 0; j < 4; j++) laserColors[v + j] = color;
         }
-        length = Mathf.Max(0f, Mathf.Min(length, landingDistance) - 0.035f);
-        // Compact filled pixel-art arrows, spaced consistently and animated toward the landing lock.
-        float markerClearance = collider != null
-            ? Mathf.Max(collider.bounds.extents.x, collider.bounds.extents.y) * 0.75f : 0.5f;
-        float usable = Mathf.Max(0f, length - markerClearance);
-        int count = Mathf.Clamp(Mathf.FloorToInt(usable / 0.72f), 0, chargeChevrons.Length);
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        if (count > 0 && chargeChevronSprite == null) chargeChevronSprite = CreateChargeDecal(false);
-        for (int i = 0; i < count; i++)
-        {
-            if (chargeChevrons[i] == null)
-                chargeChevrons[i] = CreateChargeDecalRenderer("Overseer Hazard Chevron " + i, chargeChevronSprite, 108);
-            float fraction = (i + 1f) / (count + 1f);
-            float travel = fraction * usable;
-            float chase = Mathf.Clamp01(1f - Mathf.Abs(fraction - progress) * 5f);
-            Color color = Color.Lerp(chargeWarningColor, new Color(1f, 0.95f, 0.68f, 1f), chase * 0.55f);
-            color.a = 0.52f + 0.48f * chase;
-            float arrowWidth = Mathf.Min(0.42f, usable / (count + 1f) * 0.78f);
-            float arrowHeight = halfWidth * 1.65f;
-            PlaceChargeDecal(chargeChevrons[i], origin + direction * travel,
-                new Vector2(arrowWidth, arrowHeight), angle, color);
-        }
-        DrawChargeLanding(origin + direction * landingDistance, collider, progress);
+        mesh.Clear();
+        mesh.vertices = laserVertices;
+        mesh.uv = laserUVs;
+        mesh.colors = laserColors;
+        mesh.triangles = laserTriangles;
+        mesh.RecalculateBounds();
+        renderer.enabled = landingDistance > 0.01f;
     }
 
     private void DrawSweepPreview(float pulse)
@@ -891,8 +788,6 @@ public class BruteAI : EnemyBase
         if (sweepMaterial != null) Destroy(sweepMaterial);
         if (sweepMesh != null) Destroy(sweepMesh);
         if (laserMeshMaterial != null) Destroy(laserMeshMaterial);
-        if (chargeLandingSprite != null) { Destroy(chargeLandingSprite.texture); Destroy(chargeLandingSprite); }
-        if (chargeChevronSprite != null) { Destroy(chargeChevronSprite.texture); Destroy(chargeChevronSprite); }
         foreach (Mesh mesh in laserMeshes)
             if (mesh != null) Destroy(mesh);
         if (bossSprites != null) foreach (Sprite sprite in bossSprites)
