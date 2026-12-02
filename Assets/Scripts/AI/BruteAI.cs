@@ -49,10 +49,13 @@ public class BruteAI : EnemyBase
     private Sprite[] bossSprites;
     private int shownPhase;
     [Header("Overseer Beam Visuals")]
-    [SerializeField] private Color aimColor = new Color(1f, 0.26f, 0.12f, 1f);
     [Tooltip("Laser origin relative to the center of the 48px boss sprite, in normalized sprite coordinates. Follows body animation and horizontal flip.")]
     [SerializeField] private Vector2 laserOriginOffset = new Vector2(2.5f / 48f, -1.5f / 48f);
-    [SerializeField] private Color laserColor = new Color(1f, 0.28f, 0.06f, 1f);
+    [SerializeField] private Color phase1LaserColor = new Color(0.12f, 0.60f, 1f, 1f);
+    [SerializeField] private Color phase2LaserColor = new Color(1f, 0.82f, 0.10f, 1f);
+    [SerializeField] private Color phase3LaserColor = new Color(1f, 0.12f, 0.18f, 1f);
+    private Color CurrentLaserColor => BossPhase == 3 ? phase3LaserColor
+        : BossPhase == 2 ? phase2LaserColor : phase1LaserColor;
     [SerializeField, Range(0.5f, 2f)] private float laserGlowScale = 1.3f;
     private LineRenderer beamLine, beamGlow, beamCore, aimRailLeft, aimRailRight, sweepOutline, aimProgress;
     [SerializeField] private Color chargeWarningColor = new Color(1f, 0.73f, 0.16f, 1f);
@@ -387,14 +390,14 @@ public class BruteAI : EnemyBase
         sweepMesh.Clear();
         sweepMesh.vertices = sweepVertices;
         sweepMesh.triangles = sweepTriangles;
-        Color fill = aimColor;
+        Color fill = CurrentLaserColor;
         fill.a = 0.08f + 0.09f * pulse;
         // Sprites/Default reads vertex colors.
         for (int i = 0; i < sweepColors.Length; i++) sweepColors[i] = fill;
         sweepMesh.colors = sweepColors;
         sweepMesh.RecalculateBounds();
         sweepRenderer.enabled = true;
-        Color edge = aimColor;
+        Color edge = CurrentLaserColor;
         edge.a = 0.35f + 0.35f * pulse;
         sweepOutline.startWidth = sweepOutline.endWidth = 0.022f;
         sweepOutline.startColor = sweepOutline.endColor = edge;
@@ -413,14 +416,15 @@ public class BruteAI : EnemyBase
         {
             aimRailLeft.enabled = aimRailRight.enabled = aimProgress.enabled = false;
             sweepOutline.enabled = sweepRenderer.enabled = false;
-            Color halo = laserColor;
+            Color halo = CurrentLaserColor;
             halo.a = 0.18f + 0.09f * pulse;
             DrawLine(beamGlow, origin, end, beamHalfWidth * 2f * laserGlowScale, halo);
-            Color body = laserColor;
+            Color body = CurrentLaserColor;
             body.a = 0.92f;
             DrawLine(beamLine, origin, end, beamHalfWidth * 2f, body);
-            DrawLine(beamCore, origin, end, beamHalfWidth * (0.8f + 0.15f * pulse),
-                new Color(1f, 0.95f, 0.72f, 1f));
+            Color core = Color.Lerp(CurrentLaserColor, Color.white, 0.72f);
+            core.a = 1f;
+            DrawLine(beamCore, origin, end, beamHalfWidth * (0.8f + 0.15f * pulse), core);
             return;
         }
 
