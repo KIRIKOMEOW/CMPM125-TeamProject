@@ -3,7 +3,7 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class BruteAI : EnemyBase
 {
-    private enum BruteState { Pursue, WindUp, Charge, Recover, SlamWindUp }
+    private enum BruteState { Pursue, WindUp, Charge, Recover, SlamWindUp, BarrageWindUp, BeamWindUp, BeamFire }
 
     [Header("Brute Stats")]
     [SerializeField] private int bruteMaxHP = 200;
@@ -27,6 +27,15 @@ public class BruteAI : EnemyBase
     [SerializeField] private int bossMaxHP = 800;
     [SerializeField] private float bossScale = 1.45f;
     [SerializeField] private float slamRadius = 3.5f;
+    [SerializeField] private float bossAttackRange = 11f;
+    [SerializeField] private float beamHalfWidth = 0.45f;
+    private GameObject bossBoltPrefab;
+    private SpriteRenderer bossBody;
+    private Sprite originalBodySprite;
+    private Sprite[] bossSprites;
+    private int shownPhase;
+    private LineRenderer beamLine;
+    private Vector2 lockedAim;
     private bool isBoss;
     private Vector3 normalScale;
     private LineRenderer warningRing;
@@ -53,6 +62,8 @@ public class BruteAI : EnemyBase
     {
         base.Awake();
         normalScale = transform.localScale;
+        bossBody = transform.Find("Body")?.GetComponent<SpriteRenderer>();
+        if (bossBody != null) originalBodySprite = bossBody.sprite;
         Body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
     }
 
@@ -76,11 +87,14 @@ public class BruteAI : EnemyBase
         base.OnDespawn();
     }
 
-    public void ActivateBoss()
+    public void ActivateBoss(GameObject projectilePrefab = null)
     {
         isBoss = true;
+        bossBoltPrefab = projectilePrefab;
+        shownPhase = 0;
         transform.localScale = normalScale * bossScale;
         Health.ResetHealth(bossMaxHP);
+        UpdateBossArt();
         attackNumber = 0;
         bossIntroUntil = Time.time + 1.5f;
         nextChargeAt = bossIntroUntil;
@@ -89,8 +103,145 @@ public class BruteAI : EnemyBase
     private void ResetBossMode()
     {
         isBoss = false;
+        bossBoltPrefab = null;
+        if (bossBody != null) bossBody.sprite = originalBodySprite;
+        if (beamLine != null) beamLine.enabled = false;
         transform.localScale = normalScale;
         if (warningRing != null) warningRing.enabled = false;
+    }
+
+    private void UpdateBossArt()
+    {
+        if (bossBody == null || originalBodySprite == null || shownPhase == BossPhase) return;
+        if (bossSprites == null) bossSprites = new Sprite[3];
+        int index = BossPhase - 1;
+        if (bossSprites[index] == null) bossSprites[index] = CreateBossSprite(index);
+        bossBody.sprite = bossSprites[index];
+        shownPhase = BossPhase;
+    }
+
+    // Original pixel art, sized to the existing body sprite.
+    private Sprite CreateBossSprite(int phase)
+    {
+        const int n = 48;
+        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        tex.name = "Overseer Phase " + (phase + 1);
+        tex.filterMode = FilterMode.Point;
+        tex.wrapMode = TextureWrapMode.Clamp;
+        Color32[] p = new Color32[n * n];
+        Color32 ink = new Color32(14, 18, 29, 255);
+        Color32 steel = new Color32(77, 96, 116, 255);
+        Color32 light = new Color32(151, 179, 193, 255);
+        Color32 dark = new Color32(39, 49, 67, 255);
+        Color32 gold = new Color32(217, 147, 49, 255);
+        Color32 core = phase == 0 ? new Color32(60, 222, 240, 255)
+            : phase == 1 ? new Color32(255, 171, 46, 255) : new Color32(255, 57, 65, 255);
+        void Rect(int x, int y, int w, int h, Color32 c)
+        {
+            for (int iy = y; iy < y + h; iy++)
+            for (int ix = x; ix < x + w; ix++)
+                if (ix >= 0 && ix < n && iy >= 0 && iy < n) p[iy * n + ix] = c;
+        }
+        Rect(9, 3, 12, 13, ink); Rect(27, 3, 12, 13, ink);
+        Rect(11, 5, 8, 10, dark); Rect(29, 5, 8, 10, dark);
+        for (int y = 6; y < 14; y += 3) { Rect(11, y, 8, 1, steel); Rect(29, y, 8, 1, steel); }
+        Rect(12, 12, 24, 25, ink); Rect(14, 14, 20, 21, steel);
+        Rect(15, 30, 18, 4, light); Rect(16, 15, 16, 4, dark);
+        Rect(2, 13, 12, 23, ink); Rect(34, 13, 12, 23, ink);
+        Rect(4, 15, 8, 19, dark); Rect(36, 15, 8, 19, dark);
+        Rect(4, 26, 8, 9, steel); Rect(36, 26, 8, 9, steel);
+        Rect(5, 32, 6, 2, light); Rect(37, 32, 6, 2, light);
+        Rect(5, 14, 6, 6, ink); Rect(37, 14, 6, 6, ink);
+        Rect(6, 16, 4, 2, core); Rect(38, 16, 4, 2, core);
+        Rect(16, 35, 16, 10, ink); Rect(18, 37, 12, 6, dark);
+        Rect(19, 39, 10, 2, core);
+        Rect(19, 20, 10, 10, ink); Rect(21, 22, 6, 6, core);
+        Rect(23, 24, 2, 2, new Color32(245, 250, 245, 255));
+        for (int x = 15; x < 33; x += 4) Rect(x, 15, 2, 3, gold);
+        if (phase >= 1) { Rect(14, 28, 5, 2, ink); Rect(17, 25, 2, 4, ink); Rect(31, 30, 3, 4, dark); }
+        if (phase >= 2) { Rect(30, 19, 4, 9, ink); Rect(31, 21, 2, 4, core); Rect(5, 29, 4, 3, ink); }
+        tex.SetPixels32(p); tex.Apply();
+        float ppu = n / Mathf.Max(0.01f, originalBodySprite.bounds.size.x);
+        Vector2 pivot = originalBodySprite.pivot / originalBodySprite.rect.size;
+        return Sprite.Create(tex, new Rect(0, 0, n, n), pivot, ppu);
+    }
+
+    private float BeamLength()
+    {
+        RaycastHit2D hit = Physics2D.Raycast(Body.position, lockedAim, bossAttackRange,
+            LayerMask.GetMask("World", "Prop"));
+        return hit.collider == null ? bossAttackRange : hit.distance;
+    }
+
+    private void DrawBeam(bool firing)
+    {
+        if (beamLine == null)
+        {
+            Shader shader = Shader.Find("Sprites/Default");
+            if (shader == null) return;
+            if (warningMaterial == null) warningMaterial = new Material(shader);
+            GameObject go = new GameObject("Overseer Beam");
+            go.transform.SetParent(transform, false);
+            beamLine = go.AddComponent<LineRenderer>();
+            beamLine.sharedMaterial = warningMaterial;
+            beamLine.useWorldSpace = true;
+            beamLine.positionCount = 2;
+            beamLine.sortingOrder = 109;
+        }
+        beamLine.enabled = true;
+        beamLine.startWidth = beamLine.endWidth = firing ? beamHalfWidth * 2f : 0.09f;
+        beamLine.startColor = beamLine.endColor = firing
+            ? new Color(1f, 0.7f, 0.35f, 0.95f) : new Color(1f, 0.22f, 0.12f, 0.8f);
+        beamLine.SetPosition(0, Body.position);
+        beamLine.SetPosition(1, Body.position + lockedAim * BeamLength());
+    }
+
+    private void FireBeam()
+    {
+        DrawBeam(true);
+        Vector2 delta = (Vector2)Target.transform.position - Body.position;
+        float along = Vector2.Dot(delta, lockedAim);
+        float side = Mathf.Abs(delta.x * lockedAim.y - delta.y * lockedAim.x);
+        if (along >= 0f && along <= BeamLength() && side <= beamHalfWidth)
+            Target.GetComponent<IDamageable>()?.TakeDamage(new DamageInfo
+            {
+                amount = 30, knockback = lockedAim * 6f, source = gameObject
+            });
+        state = BruteState.BeamFire;
+        phaseUntil = Time.time + 0.18f;
+    }
+
+    private void FireBarrage()
+    {
+        if (bossBoltPrefab != null && PoolManager.Instance != null)
+        {
+            int count = BossPhase == 3 ? 12 : 5;
+            for (int i = 0; i < count; i++)
+            {
+                float angle = BossPhase == 3 ? i * 360f / count : Mathf.Lerp(-36f, 36f, i / (float)(count - 1));
+                Vector2 direction = Quaternion.Euler(0f, 0f, angle) * lockedAim;
+                GameObject shot = PoolManager.Instance.Get(bossBoltPrefab, Body.position, Quaternion.identity);
+                if (shot == null) continue;
+                EnemyProjectile bolt = shot.GetComponent<EnemyProjectile>();
+                if (bolt != null) bolt.Launch(direction, this);
+                else PoolManager.Instance.Return(shot);
+            }
+        }
+        FinishCharge();
+    }
+
+    private void BeginBossAttack(Vector2 toPlayer)
+    {
+        lockedAim = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : Vector2.right;
+        chargeDirection = lockedAim;
+        int choice = attackNumber++ % (BossPhase == 1 ? 2 : BossPhase == 2 ? 3 : 4);
+        if (choice == 1 && bossBoltPrefab != null) state = BruteState.BarrageWindUp;
+        else if (choice == 2 && toPlayer.magnitude <= slamRadius + 1f) state = BruteState.SlamWindUp;
+        else if (choice >= 2) state = BruteState.BeamWindUp;
+        else if (toPlayer.magnitude <= chargeTriggerRange) state = BruteState.WindUp;
+        else state = BruteState.BeamWindUp;
+        phaseUntil = Time.time + (BossPhase == 3 ? 0.65f : 1f);
+        StopMotion();
     }
 
     private void SetWarning(bool visible)
@@ -107,7 +258,7 @@ public class BruteAI : EnemyBase
             GameObject go = new GameObject("Overseer Attack Warning");
             go.transform.SetParent(transform, false);
             warningRing = go.AddComponent<LineRenderer>();
-            warningMaterial = new Material(shader);
+            if (warningMaterial == null) warningMaterial = new Material(shader);
             warningRing.sharedMaterial = warningMaterial;
             warningRing.useWorldSpace = true;
             warningRing.loop = true;
@@ -147,19 +298,23 @@ public class BruteAI : EnemyBase
     private void OnDestroy()
     {
         if (warningMaterial != null) Destroy(warningMaterial);
+        if (bossSprites != null) foreach (Sprite sprite in bossSprites)
+            if (sprite != null) { Destroy(sprite.texture); Destroy(sprite); }
     }
 
     protected override void FixedUpdate()
     {
-        if (IsRooted && (state == BruteState.WindUp || state == BruteState.Charge || state == BruteState.SlamWindUp))
+        if (isBoss) UpdateBossArt();
+        if (IsRooted && state != BruteState.Pursue && state != BruteState.Recover)
         {
             SetWarning(false);
+            if (beamLine != null) beamLine.enabled = false;
             // Root cancels the attack even while the base class is preserving an external impulse.
             state = BruteState.Recover;
             phaseUntil = Time.time + recoveryDuration;
             nextChargeAt = Time.time + chargeCooldown;
         }
-        if (!CanAct) SetWarning(false);
+        if (!CanAct) { SetWarning(false); if (beamLine != null) beamLine.enabled = false; }
         base.FixedUpdate();
     }
 
@@ -167,7 +322,7 @@ public class BruteAI : EnemyBase
     {
         if (Target == null || Target.Health == null || Target.Health.IsDead)
         {
-            if (state == BruteState.WindUp || state == BruteState.Charge)
+            if (state != BruteState.Pursue && state != BruteState.Recover)
                 FinishCharge();
             StopMotion();
             return;
@@ -179,7 +334,9 @@ public class BruteAI : EnemyBase
         {
             case BruteState.Pursue:
                 Vector2 toPlayer = (Vector2)Target.transform.position - Body.position;
-                if (Time.time >= nextChargeAt && toPlayer.sqrMagnitude <= chargeTriggerRange * chargeTriggerRange)
+                if (isBoss && Time.time >= nextChargeAt && toPlayer.magnitude <= bossAttackRange)
+                    BeginBossAttack(toPlayer);
+                else if (!isBoss && Time.time >= nextChargeAt && toPlayer.sqrMagnitude <= chargeTriggerRange * chargeTriggerRange)
                 {
                     chargeDirection = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : Vector2.right;
                     bool slam = isBoss && BossPhase >= 2 && ++attackNumber % 2 == 0
@@ -214,6 +371,20 @@ public class BruteAI : EnemyBase
                 SetWarning(true);
                 if (Time.time >= phaseUntil) Slam();
                 break;
+            case BruteState.BarrageWindUp:
+                StopMotion();
+                DrawBeam(false);
+                if (Time.time >= phaseUntil) FireBarrage();
+                break;
+            case BruteState.BeamWindUp:
+                StopMotion();
+                DrawBeam(false);
+                if (Time.time >= phaseUntil) FireBeam();
+                break;
+            case BruteState.BeamFire:
+                StopMotion();
+                if (Time.time >= phaseUntil) FinishCharge();
+                break;
             case BruteState.Recover:
                 StopMotion();
                 if (Time.time >= phaseUntil)
@@ -231,6 +402,7 @@ public class BruteAI : EnemyBase
     private void FinishCharge()
     {
         SetWarning(false);
+        if (beamLine != null) beamLine.enabled = false;
         state = BruteState.Recover;
         phaseUntil = Time.time + (isBoss ? 0.9f : recoveryDuration);
         nextChargeAt = Time.time + (isBoss ? (BossPhase == 3 ? 1.3f : 2f) : chargeCooldown);
