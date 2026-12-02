@@ -517,7 +517,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2093451533}
+  m_Father: {fileID: 777561140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &23211210
 SpriteRenderer:
@@ -566,7 +566,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -99
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 9dbf1303ed79de14285c2d6ddaf6212e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -1093,6 +1093,7 @@ GameObject:
   m_Component:
   - component: {fileID: 39194363}
   - component: {fileID: 39194364}
+  - component: {fileID: 39194365}
   m_Layer: 0
   m_Name: Storage Light 02 (2)
   m_TagString: Untagged
@@ -1175,6 +1176,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &39194365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39194362}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1 &40435073
 GameObject:
   m_ObjectHideFlags: 0
@@ -1354,6 +1373,7 @@ GameObject:
   m_Component:
   - component: {fileID: 46648953}
   - component: {fileID: 46648954}
+  - component: {fileID: 46648955}
   m_Layer: 0
   m_Name: Vent Light 4
   m_TagString: Untagged
@@ -1436,6 +1456,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &46648955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 46648952}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &49266532
 GameObject:
   m_ObjectHideFlags: 0
@@ -1446,6 +1484,7 @@ GameObject:
   m_Component:
   - component: {fileID: 49266533}
   - component: {fileID: 49266534}
+  - component: {fileID: 49266535}
   m_Layer: 0
   m_Name: Corridor Light 3 (3)
   m_TagString: Untagged
@@ -1528,6 +1567,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &49266535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 49266532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &51901442
 GameObject:
   m_ObjectHideFlags: 0
@@ -4754,6 +4811,7 @@ GameObject:
   m_Component:
   - component: {fileID: 200286994}
   - component: {fileID: 200286995}
+  - component: {fileID: 200286996}
   m_Layer: 0
   m_Name: Vent Light 6
   m_TagString: Untagged
@@ -4836,6 +4894,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &200286996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 200286993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &202485235
 GameObject:
   m_ObjectHideFlags: 0
@@ -8999,12 +9075,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 352280203}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: -0, y: -0, z: 0.7071068, w: 0.7071068}
   m_LocalPosition: {x: -2.51, y: 9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2093451533}
+  m_Father: {fileID: 777561140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
 --- !u!212 &352280205
 SpriteRenderer:
@@ -9053,7 +9129,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -99
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 53aa329214f9b8a4ea64b893eee9f13d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -9393,6 +9469,7 @@ GameObject:
   m_Component:
   - component: {fileID: 368553352}
   - component: {fileID: 368553353}
+  - component: {fileID: 368553354}
   m_Layer: 0
   m_Name: Storage Light 02
   m_TagString: Untagged
@@ -9475,6 +9552,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &368553354
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 368553351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1 &371680186
 GameObject:
   m_ObjectHideFlags: 0
@@ -10916,6 +11011,7 @@ GameObject:
   m_Component:
   - component: {fileID: 418635592}
   - component: {fileID: 418635593}
+  - component: {fileID: 418635594}
   m_Layer: 0
   m_Name: Corridor Light 4
   m_TagString: Untagged
@@ -10998,6 +11094,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &418635594
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 418635591}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &422485521
 GameObject:
   m_ObjectHideFlags: 0
@@ -11696,6 +11810,7 @@ GameObject:
   m_Component:
   - component: {fileID: 447297169}
   - component: {fileID: 447297170}
+  - component: {fileID: 447297171}
   m_Layer: 0
   m_Name: Vent Light 10
   m_TagString: Untagged
@@ -11778,6 +11893,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &447297171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 447297168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &448307680
 GameObject:
   m_ObjectHideFlags: 0
@@ -13903,6 +14036,7 @@ GameObject:
   m_Component:
   - component: {fileID: 535442661}
   - component: {fileID: 535442662}
+  - component: {fileID: 535442663}
   m_Layer: 0
   m_Name: Storage Light 02 (5)
   m_TagString: Untagged
@@ -13985,6 +14119,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &535442663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 535442660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1 &541052026
 GameObject:
   m_ObjectHideFlags: 0
@@ -14030,6 +14182,7 @@ GameObject:
   m_Component:
   - component: {fileID: 541532697}
   - component: {fileID: 541532698}
+  - component: {fileID: 541532699}
   m_Layer: 0
   m_Name: Loading Light 02
   m_TagString: Untagged
@@ -14112,6 +14265,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &541532699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 541532696}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.55
+  maximumBrightness: 1
+  speed: 0.8
+  randomPhase: 1
+  flickerChance: 0.12
 --- !u!1 &543664474
 GameObject:
   m_ObjectHideFlags: 0
@@ -14401,7 +14572,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2093451533}
+  m_Father: {fileID: 777561140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &564796412
 SpriteRenderer:
@@ -14450,7 +14621,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -99
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 63a562179493e884db10934c1a920216, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -16030,6 +16201,7 @@ GameObject:
   m_Component:
   - component: {fileID: 615431393}
   - component: {fileID: 615431394}
+  - component: {fileID: 615431395}
   m_Layer: 0
   m_Name: Vent Light 2
   m_TagString: Untagged
@@ -16112,6 +16284,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &615431395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 615431392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &615761180
 GameObject:
   m_ObjectHideFlags: 0
@@ -16214,6 +16404,7 @@ GameObject:
   m_Component:
   - component: {fileID: 617239439}
   - component: {fileID: 617239440}
+  - component: {fileID: 617239441}
   m_Layer: 0
   m_Name: Vent Light 8
   m_TagString: Untagged
@@ -16296,6 +16487,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &617239441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 617239438}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &619443393
 GameObject:
   m_ObjectHideFlags: 0
@@ -16738,6 +16947,7 @@ GameObject:
   m_Component:
   - component: {fileID: 631148903}
   - component: {fileID: 631148904}
+  - component: {fileID: 631148905}
   m_Layer: 0
   m_Name: Server Light 2
   m_TagString: Untagged
@@ -16820,6 +17030,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &631148905
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 631148902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 1
+  minimumBrightness: 0.75
+  maximumBrightness: 1
+  speed: 0.45
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &632292838
 GameObject:
   m_ObjectHideFlags: 0
@@ -16850,7 +17078,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2093451533}
+  m_Father: {fileID: 777561140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &632292840
 SpriteRenderer:
@@ -16899,7 +17127,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -99
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: eba18d09e7f7e8c48b81f42c2dba1e1f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -16953,6 +17181,7 @@ GameObject:
   m_Component:
   - component: {fileID: 641322151}
   - component: {fileID: 641322152}
+  - component: {fileID: 641322153}
   m_Layer: 0
   m_Name: Storage Light 01 (2)
   m_TagString: Untagged
@@ -17035,6 +17264,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &641322153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641322150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1 &642656923
 GameObject:
   m_ObjectHideFlags: 0
@@ -17200,6 +17447,7 @@ GameObject:
   m_Component:
   - component: {fileID: 647527207}
   - component: {fileID: 647527208}
+  - component: {fileID: 647527209}
   m_Layer: 0
   m_Name: Security Light 01
   m_TagString: Untagged
@@ -17282,6 +17530,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &647527209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647527206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 1
+  minimumBrightness: 0.25
+  maximumBrightness: 1
+  speed: 0.65
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &647974492
 GameObject:
   m_ObjectHideFlags: 0
@@ -18783,12 +19049,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 726849360}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071068}
   m_LocalPosition: {x: 2.48, y: -9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2093451533}
+  m_Father: {fileID: 777561140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
 --- !u!212 &726849362
 SpriteRenderer:
@@ -18837,7 +19103,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -99
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 9dbf1303ed79de14285c2d6ddaf6212e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -19557,6 +19823,7 @@ GameObject:
   m_Component:
   - component: {fileID: 766575143}
   - component: {fileID: 766575144}
+  - component: {fileID: 766575145}
   m_Layer: 0
   m_Name: Corridor Light 3 (5)
   m_TagString: Untagged
@@ -19639,6 +19906,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &766575145
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 766575142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &769495966
 GameObject:
   m_ObjectHideFlags: 0
@@ -19885,6 +20170,14 @@ Transform:
   - {fileID: 448609013}
   - {fileID: 96040684}
   - {fileID: 713560250}
+  - {fileID: 632292839}
+  - {fileID: 1896780615}
+  - {fileID: 23211209}
+  - {fileID: 726849361}
+  - {fileID: 564796411}
+  - {fileID: 1845240016}
+  - {fileID: 1406811780}
+  - {fileID: 352280204}
   m_Father: {fileID: 2093451533}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &777623409
@@ -20262,6 +20555,7 @@ GameObject:
   m_Component:
   - component: {fileID: 785185412}
   - component: {fileID: 785185413}
+  - component: {fileID: 785185414}
   m_Layer: 0
   m_Name: Vent Light 3
   m_TagString: Untagged
@@ -20344,6 +20638,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &785185414
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 785185411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &791192187
 GameObject:
   m_ObjectHideFlags: 0
@@ -20614,6 +20926,7 @@ GameObject:
   m_Component:
   - component: {fileID: 803194101}
   - component: {fileID: 803194102}
+  - component: {fileID: 803194103}
   m_Layer: 0
   m_Name: Corridor Light 3 (4)
   m_TagString: Untagged
@@ -20696,6 +21009,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &803194103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803194100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &805678598
 GameObject:
   m_ObjectHideFlags: 0
@@ -20786,6 +21117,7 @@ GameObject:
   m_Component:
   - component: {fileID: 807675732}
   - component: {fileID: 807675733}
+  - component: {fileID: 807675734}
   m_Layer: 0
   m_Name: Corridor Light 1
   m_TagString: Untagged
@@ -20868,6 +21200,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &807675734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 807675731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &811104788
 GameObject:
   m_ObjectHideFlags: 0
@@ -21765,6 +22115,7 @@ GameObject:
   m_Component:
   - component: {fileID: 835225597}
   - component: {fileID: 835225598}
+  - component: {fileID: 835225599}
   m_Layer: 0
   m_Name: Loading Light 01
   m_TagString: Untagged
@@ -21847,6 +22198,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &835225599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 835225596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.55
+  maximumBrightness: 1
+  speed: 0.8
+  randomPhase: 1
+  flickerChance: 0.12
 --- !u!1 &835611334
 GameObject:
   m_ObjectHideFlags: 0
@@ -22253,6 +22622,7 @@ GameObject:
   m_Component:
   - component: {fileID: 853491494}
   - component: {fileID: 853491495}
+  - component: {fileID: 853491496}
   m_Layer: 0
   m_Name: Corridor Light 3 (6)
   m_TagString: Untagged
@@ -22335,6 +22705,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &853491496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 853491493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &858403514
 GameObject:
   m_ObjectHideFlags: 0
@@ -23439,6 +23827,7 @@ GameObject:
   m_Component:
   - component: {fileID: 908845048}
   - component: {fileID: 908845049}
+  - component: {fileID: 908845050}
   m_Layer: 0
   m_Name: Security Light 02
   m_TagString: Untagged
@@ -23521,6 +23910,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &908845050
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 908845047}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 1
+  minimumBrightness: 0.25
+  maximumBrightness: 1
+  speed: 0.65
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &913244579
 GameObject:
   m_ObjectHideFlags: 0
@@ -25255,6 +25662,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1020273415}
   - component: {fileID: 1020273416}
+  - component: {fileID: 1020273417}
   m_Layer: 0
   m_Name: Server Light 3
   m_TagString: Untagged
@@ -25337,6 +25745,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1020273417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1020273414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 1
+  minimumBrightness: 0.75
+  maximumBrightness: 1
+  speed: 0.45
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1001 &1022979424
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25484,6 +25910,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1026462768}
   - component: {fileID: 1026462769}
+  - component: {fileID: 1026462770}
   m_Layer: 0
   m_Name: Storage Light 02 (1)
   m_TagString: Untagged
@@ -25566,6 +25993,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1026462770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1026462767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1 &1027111354
 GameObject:
   m_ObjectHideFlags: 0
@@ -27537,6 +27982,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1111820402}
   - component: {fileID: 1111820403}
+  - component: {fileID: 1111820404}
   m_Layer: 0
   m_Name: Storage Light 02 (3)
   m_TagString: Untagged
@@ -27619,6 +28065,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1111820404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1111820401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1001 &1115783396
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -28430,6 +28894,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1144196095}
   - component: {fileID: 1144196096}
+  - component: {fileID: 1144196097}
   m_Layer: 0
   m_Name: Storage Light 01
   m_TagString: Untagged
@@ -28512,6 +28977,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1144196097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1144196094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1 &1144848013
 GameObject:
   m_ObjectHideFlags: 0
@@ -30183,6 +30666,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1231763718}
   - component: {fileID: 1231763719}
+  - component: {fileID: 1231763720}
   m_Layer: 0
   m_Name: Corridor Light 3
   m_TagString: Untagged
@@ -30265,6 +30749,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1231763720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1231763717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1233292811
 GameObject:
   m_ObjectHideFlags: 0
@@ -30275,6 +30777,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1233292812}
   - component: {fileID: 1233292813}
+  - component: {fileID: 1233292814}
   m_Layer: 0
   m_Name: Corridor Light 3 (2)
   m_TagString: Untagged
@@ -30357,6 +30860,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1233292814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1233292811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1234160309
 GameObject:
   m_ObjectHideFlags: 0
@@ -30838,6 +31359,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1259365468}
   - component: {fileID: 1259365469}
+  - component: {fileID: 1259365470}
   m_Layer: 0
   m_Name: Storage Light 02 (4)
   m_TagString: Untagged
@@ -30920,6 +31442,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1259365470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1259365467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1 &1270544488
 GameObject:
   m_ObjectHideFlags: 0
@@ -32574,6 +33114,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1352402255}
   - component: {fileID: 1352402256}
+  - component: {fileID: 1352402257}
   m_Layer: 0
   m_Name: Server Light 1
   m_TagString: Untagged
@@ -32656,6 +33197,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1352402257
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1352402254}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 1
+  minimumBrightness: 0.75
+  maximumBrightness: 1
+  speed: 0.45
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1357188381
 GameObject:
   m_ObjectHideFlags: 0
@@ -33206,6 +33765,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1369587475}
   - component: {fileID: 1369587476}
+  - component: {fileID: 1369587477}
   m_Layer: 0
   m_Name: Corridor Light 5
   m_TagString: Untagged
@@ -33288,6 +33848,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1369587477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1369587474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1370487268
 GameObject:
   m_ObjectHideFlags: 0
@@ -34240,7 +34818,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2093451533}
+  m_Father: {fileID: 777561140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1406811781
 SpriteRenderer:
@@ -34289,7 +34867,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -99
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 53aa329214f9b8a4ea64b893eee9f13d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -35307,6 +35885,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1488880417}
   - component: {fileID: 1488880418}
+  - component: {fileID: 1488880419}
   m_Layer: 0
   m_Name: Vent Light 7
   m_TagString: Untagged
@@ -35389,6 +35968,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1488880419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1488880416}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1494330583
 GameObject:
   m_ObjectHideFlags: 0
@@ -36089,6 +36686,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1509171798}
   - component: {fileID: 1509171799}
+  - component: {fileID: 1509171800}
   m_Layer: 0
   m_Name: Server Console Light
   m_TagString: Untagged
@@ -36171,6 +36769,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1509171800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1509171797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 1
+  minimumBrightness: 0.75
+  maximumBrightness: 1
+  speed: 0.45
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1510872855
 GameObject:
   m_ObjectHideFlags: 0
@@ -41745,6 +42361,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1757059138}
   - component: {fileID: 1757059139}
+  - component: {fileID: 1757059140}
   m_Layer: 0
   m_Name: Storage Light 01 (3)
   m_TagString: Untagged
@@ -41827,6 +42444,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1757059140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1757059137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1 &1760506704
 GameObject:
   m_ObjectHideFlags: 0
@@ -43008,6 +43643,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1820792112}
   - component: {fileID: 1820792113}
+  - component: {fileID: 1820792114}
   m_Layer: 0
   m_Name: Corridor Light 3 (1)
   m_TagString: Untagged
@@ -43090,6 +43726,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1820792114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1820792111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1837812756
 GameObject:
   m_ObjectHideFlags: 0
@@ -43175,6 +43829,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1839892690}
   - component: {fileID: 1839892691}
+  - component: {fileID: 1839892692}
   m_Layer: 0
   m_Name: Vent Light 1
   m_TagString: Untagged
@@ -43257,6 +43912,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1839892692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1839892689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1843854751
 GameObject:
   m_ObjectHideFlags: 0
@@ -43357,12 +44030,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1845240015}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071068}
   m_LocalPosition: {x: 2.48, y: 9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2093451533}
+  m_Father: {fileID: 777561140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
 --- !u!212 &1845240017
 SpriteRenderer:
@@ -43585,6 +44258,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1858295431}
   - component: {fileID: 1858295432}
+  - component: {fileID: 1858295433}
   m_Layer: 0
   m_Name: Storage Light 01 (1)
   m_TagString: Untagged
@@ -43667,6 +44341,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1858295433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1858295430}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 2
+  minimumBrightness: 0.65
+  maximumBrightness: 1
+  speed: 0.7
+  randomPhase: 1
+  flickerChance: 0.08
 --- !u!1 &1859266377
 GameObject:
   m_ObjectHideFlags: 0
@@ -43677,6 +44369,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1859266378}
   - component: {fileID: 1859266379}
+  - component: {fileID: 1859266380}
   m_Layer: 0
   m_Name: Vent Light 9
   m_TagString: Untagged
@@ -43759,6 +44452,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1859266380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1859266377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1859426805
 GameObject:
   m_ObjectHideFlags: 0
@@ -44918,6 +45629,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1891556602}
   - component: {fileID: 1891556603}
+  - component: {fileID: 1891556604}
   m_Layer: 0
   m_Name: Corridor Light 2
   m_TagString: Untagged
@@ -45000,6 +45712,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1891556604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1891556601}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1893572791
 GameObject:
   m_ObjectHideFlags: 0
@@ -45104,12 +45834,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1896780614}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: -0, y: -0, z: 0.7071068, w: 0.7071068}
   m_LocalPosition: {x: -2.52, y: -9, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2093451533}
+  m_Father: {fileID: 777561140}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
 --- !u!212 &1896780616
 SpriteRenderer:
@@ -45158,7 +45888,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: -99
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: eba18d09e7f7e8c48b81f42c2dba1e1f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -45873,6 +46603,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1961338186}
   - component: {fileID: 1961338187}
+  - component: {fileID: 1961338188}
   m_Layer: 0
   m_Name: Vent Light 5
   m_TagString: Untagged
@@ -45955,6 +46686,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1961338188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1961338185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8523c1bffd7a6534e8aa43c830ba1a64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimatedLight
+  mode: 0
+  minimumBrightness: 1
+  maximumBrightness: 1
+  speed: 1
+  randomPhase: 1
+  flickerChance: 0.15
 --- !u!1 &1961548112
 GameObject:
   m_ObjectHideFlags: 0
@@ -48240,14 +48989,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 632292839}
-  - {fileID: 1896780615}
-  - {fileID: 23211209}
-  - {fileID: 726849361}
-  - {fileID: 564796411}
-  - {fileID: 1845240016}
-  - {fileID: 1406811780}
-  - {fileID: 352280204}
   - {fileID: 1667792798}
   - {fileID: 1205673763}
   - {fileID: 751787957}
