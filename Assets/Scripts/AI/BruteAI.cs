@@ -60,6 +60,16 @@ public class BruteAI : EnemyBase
     private LineRenderer beamLine, beamGlow, beamCore, aimRailLeft, aimRailRight, sweepOutline, aimProgress;
     [SerializeField] private Color chargeWarningColor = new Color(1f, 0.73f, 0.16f, 1f);
     private readonly LineRenderer[] chargeChevrons = new LineRenderer[12];
+    // Each narrow strip is clipped independently so the beam follows corners
+    // and curved colliders instead of using one flat center-ray endpoint.
+    private const int LaserStrips = 48;
+    private readonly Mesh[] laserMeshes = new Mesh[3];
+    private readonly MeshRenderer[] laserRenderers = new MeshRenderer[3];
+    private readonly Vector3[] laserVertices = new Vector3[LaserStrips * 4];
+    private readonly Color[] laserColors = new Color[LaserStrips * 4];
+    private readonly Vector2[] laserUVs = new Vector2[LaserStrips * 4];
+    private readonly int[] laserTriangles = new int[LaserStrips * 6];
+    private Material laserMeshMaterial;
     private Mesh sweepMesh;
     private MeshRenderer sweepRenderer;
     private Material sweepMaterial;
@@ -319,6 +329,79 @@ public class BruteAI : EnemyBase
         return true;
     }
 
+    private bool EnsureLaserMeshes()
+    {
+        if (laserMeshes[0] != null) return true;
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader == null) return false;
+        laserMeshMaterial = new Material(shader);
+        laserMeshMaterial.mainTexture = Texture2D.whiteTexture;
+        for (int i = 0; i < LaserStrips; i++)
+        {
+            int v = i * 4, t = i * 6;
+            laserTriangles[t] = v;
+            laserTriangles[t + 1] = v + 1;
+            laserTriangles[t + 2] = v + 2;
+            laserTriangles[t + 3] = v;
+            laserTriangles[t + 4] = v + 2;
+            laserTriangles[t + 5] = v + 3;
+            for (int j = 0; j < 4; j++) laserUVs[v + j] = new Vector2(0.5f, 0.5f);
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            GameObject go = new GameObject(i == 0 ? "Clipped Laser Halo" : i == 1 ? "Clipped Laser Body" : "Clipped Laser Core");
+            go.transform.SetParent(transform, false);
+            Mesh mesh = new Mesh { name = go.name };
+            mesh.MarkDynamic();
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            MeshRenderer renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = laserMeshMaterial;
+            renderer.sortingOrder = 104 + i * 2;
+            renderer.enabled = false;
+            laserMeshes[i] = mesh;
+            laserRenderers[i] = renderer;
+        }
+        return true;
+    }
+
+    private void HideLaserMeshes()
+    {
+        foreach (MeshRenderer renderer in laserRenderers)
+            if (renderer != null) renderer.enabled = false;
+    }
+
+    private void DrawClippedLaserLayer(int layer, Vector2 origin, float width, Color color)
+    {
+        MeshRenderer renderer = laserRenderers[layer];
+        Mesh mesh = laserMeshes[layer];
+        Vector2 normal = new Vector2(-lockedAim.y, lockedAim.x);
+        Transform space = renderer.transform;
+        int mask = LayerMask.GetMask("World", "Prop");
+        for (int i = 0; i < LaserStrips; i++)
+        {
+            float a = Mathf.Lerp(-width * 0.5f, width * 0.5f, i / (float)LaserStrips);
+            float b = Mathf.Lerp(-width * 0.5f, width * 0.5f, (i + 1f) / LaserStrips);
+            Vector2 startA = origin + normal * a;
+            Vector2 startB = origin + normal * b;
+            Vector2 middle = (startA + startB) * 0.5f;
+            RaycastHit2D hit = Physics2D.Raycast(middle, lockedAim, Mathf.Infinity, mask);
+            float distance = hit.collider == null ? OpenLaserVisualDistance : Mathf.Max(0f, hit.distance - 0.005f);
+            int v = i * 4;
+            laserVertices[v] = space.InverseTransformPoint(startA);
+            laserVertices[v + 1] = space.InverseTransformPoint(startA + lockedAim * distance);
+            laserVertices[v + 2] = space.InverseTransformPoint(startB + lockedAim * distance);
+            laserVertices[v + 3] = space.InverseTransformPoint(startB);
+            for (int j = 0; j < 4; j++) laserColors[v + j] = color;
+        }
+        mesh.Clear();
+        mesh.vertices = laserVertices;
+        mesh.uv = laserUVs;
+        mesh.colors = laserColors;
+        mesh.triangles = laserTriangles;
+        mesh.RecalculateBounds();
+        renderer.enabled = true;
+    }
+
     private static void DrawLine(LineRenderer line, Vector2 start, Vector2 end, float width, Color color)
     {
         line.enabled = true;
@@ -331,6 +414,7 @@ public class BruteAI : EnemyBase
     private void HideBeamVisuals()
     {
         HideChargeWarning();
+        HideLaserMeshes();
         if (beamLine == null) return;
         beamLine.enabled = beamGlow.enabled = beamCore.enabled = false;
         aimRailLeft.enabled = aimRailRight.enabled = aimProgress.enabled = false;
@@ -433,13 +517,23 @@ public class BruteAI : EnemyBase
             sweepOutline.enabled = sweepRenderer.enabled = false;
             Color halo = CurrentLaserColor;
             halo.a = 0.18f + 0.09f * pulse;
-            DrawLine(beamGlow, origin, end, beamHalfWidth * 2f * laserGlowScale, halo);
             Color body = CurrentLaserColor;
             body.a = 0.92f;
-            DrawLine(beamLine, origin, end, beamHalfWidth * 2f, body);
             Color core = Color.Lerp(CurrentLaserColor, Color.white, 0.72f);
             core.a = 1f;
-            DrawLine(beamCore, origin, end, beamHalfWidth * (0.8f + 0.15f * pulse), core);
+            if (EnsureLaserMeshes())
+            {
+                beamGlow.enabled = beamLine.enabled = beamCore.enabled = false;
+                DrawClippedLaserLayer(0, origin, beamHalfWidth * 2f * laserGlowScale, halo);
+                DrawClippedLaserLayer(1, origin, beamHalfWidth * 2f, body);
+                DrawClippedLaserLayer(2, origin, beamHalfWidth * (0.8f + 0.15f * pulse), core);
+            }
+            else
+            {
+                DrawLine(beamGlow, origin, end, beamHalfWidth * 2f * laserGlowScale, halo);
+                DrawLine(beamLine, origin, end, beamHalfWidth * 2f, body);
+                DrawLine(beamCore, origin, end, beamHalfWidth * (0.8f + 0.15f * pulse), core);
+            }
             return;
         }
 
@@ -469,8 +563,10 @@ public class BruteAI : EnemyBase
         Vector2 delta = (Vector2)Target.transform.position - origin;
         float along = Vector2.Dot(delta, lockedAim);
         float side = Mathf.Abs(delta.x * lockedAim.y - delta.y * lockedAim.x);
-        if (along >= 0f && along <= LaserDistance(origin, lockedAim) && side <= beamHalfWidth &&
-            !Physics2D.Raycast(origin, delta.normalized, delta.magnitude, LayerMask.GetMask("World", "Prop")))
+        // Match the visual beam: test the parallel ray at the player's lateral offset.
+        Vector2 lateralOrigin = origin + delta - lockedAim * along;
+        if (along >= 0f && side <= beamHalfWidth &&
+            along <= LaserDistance(lateralOrigin, lockedAim))
             Target.GetComponent<IDamageable>()?.TakeDamage(new DamageInfo
             {
                 amount = bossBeamDamage, knockback = lockedAim * 6f, source = gameObject
@@ -661,6 +757,9 @@ public class BruteAI : EnemyBase
         if (warningMaterial != null) Destroy(warningMaterial);
         if (sweepMaterial != null) Destroy(sweepMaterial);
         if (sweepMesh != null) Destroy(sweepMesh);
+        if (laserMeshMaterial != null) Destroy(laserMeshMaterial);
+        foreach (Mesh mesh in laserMeshes)
+            if (mesh != null) Destroy(mesh);
         if (bossSprites != null) foreach (Sprite sprite in bossSprites)
             if (sprite != null) { Destroy(sprite.texture); Destroy(sprite); }
     }
