@@ -334,10 +334,10 @@ public static class M1Verification
                     yield return null;
                 GameState expected = wave == GameManager.TotalWaves ? GameState.Victory : GameState.Shop;
                 Assert(manager.State == expected && Time.timeScale == 0f && clearedCount == wave,
-                    "Cleared waves enter Shop; wave 10 enters Victory exactly once.");
+                    "Cleared waves enter Shop; the final night enters Victory exactly once.");
                 manager.CloseShopAndStartNextWave();
             }
-            Assert(manager.State == GameState.Victory && manager.CurrentWave == 10, "Victory cannot start wave 11.");
+            Assert(manager.State == GameState.Victory && manager.CurrentWave == 7, "Victory ends the run on night seven.");
             manager.AddCoins(11);
             manager.ReturnToMainMenu();
             Assert(manager.State == GameState.MainMenu && manager.CurrentWave == 0 && manager.Coins == 0 && Time.timeScale == 0f,

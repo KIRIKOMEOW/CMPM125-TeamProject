@@ -74,13 +74,9 @@ public class WaveSpawner : MonoBehaviour
 
         ClearWave();
         CurrentWave = wave;
-        WaveBudget = 4 + 3 * wave;
-        bossPending = wave == GameManager.TotalWaves && brutePrefab is BruteAI;
-        if (bossPending && GameManager.Instance != null && GameManager.Instance.BossTestMode)
-        {
-            WaveBudget = 0;
-            planReady = true;
-        }
+        bossPending = wave == GameManager.TotalWaves;
+        WaveBudget = bossPending ? 0 : 4 + 3 * wave;
+        planReady = bossPending;
         unplannedBudget = WaveBudget;
         if (GameManager.Instance != null && GameManager.Instance.Player != null)
             player = GameManager.Instance.Player;
@@ -184,8 +180,7 @@ public class WaveSpawner : MonoBehaviour
 
     private void TrySpawnBoss()
     {
-        if (!bossPending || !planReady || nextSpawn < spawnPlan.Count ||
-            liveEnemies.Count != 0 || PoolManager.Instance == null) return;
+        if (!bossPending || !(brutePrefab is BruteAI) || PoolManager.Instance == null) return;
 
         GameObject instance = PoolManager.Instance.Get(brutePrefab.gameObject, bossSpawnPosition, Quaternion.identity);
         if (instance == null) return;

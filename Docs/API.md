@@ -45,7 +45,7 @@ public enum UpgradeType { ThrowRate, Damage, MaxHP, MoveSpeed, FanThrow, Heal }
 
 场景只放一个，挂在常驻启用的管理物体上。`Player` 字段拖玩家根对象；未拖时在初始化/重置阶段查找一次。`Wave Clear Delay` 默认 3 秒。不要挂在随菜单隐藏的 UI 物体上。
 
-公开属性：`static GameManager Instance`、`GameState State`、`int Coins`、`int CurrentWave`、`const int TotalWaves = 10`、`PlayerController Player`（均只读）。
+公开属性：`static GameManager Instance`、`GameState State`、`int Coins`、`int CurrentWave`、`const int TotalWaves = 7`、`PlayerController Player`（均只读）。
 
 | 方法 | 行为 |
 | --- | --- |
@@ -57,7 +57,7 @@ public enum UpgradeType { ThrowRate, Damage, MaxHP, MoveSpeed, FanThrow, Heal }
 | `QuitGame()` | `Application.Quit()`；编辑器内不会退出 Play Mode |
 | `bool TrySpendCoins(int amount)` | 拒绝负数和余额不足；成功扣钱并发 CoinsChanged |
 | `AddCoins(int amount)` | 忽略非正数；限制整数溢出并发 CoinsChanged |
-| `CompleteWave(int wave)` | M2 刷怪器报告本波全部完成；重复/过期报告被忽略；等待 3 秒游戏时间后 Shop，波次 10 则 Victory |
+| `CompleteWave(int wave)` | M2 刷怪器报告本波全部完成；重复/过期报告被忽略；等待 3 秒游戏时间后 Shop，第七晚击败 Boss 后进入 Victory |
 
 除 Playing 外时间倍率为 0；暂停期间波次过渡也暂停。玩家 HP 归零进入 GameOver。重置顺序为：MainMenu → RunReset → 池中对象全部归还 → 停用未池化的场景敌人 → 玩家恢复初始状态 → 清零波次、金币和 HUD 计数。RunReset 会清理刷怪计划、升级、奖励倍率、场景道具与手感状态，随后池清理待拾取物。RestartGame 完成此流程后立即开始第 1 波。
 
@@ -152,7 +152,7 @@ EnemyBase 为抽象基类，不单独挂载；Rusher 只挂 RusherAI（继承所
 - Rigidbody2D：Dynamic、Gravity Scale 0、Freeze Rotation Z；建议 Mass 1、Linear Damping 2、Interpolate。脚本保证零重力/冻结旋转，其他设置由预制体负责。
 - Layer 建议 `Enemy`；与 Player、World、Crate 碰撞。无需 Tag。
 - Enemy Type = Rusher、Max HP = 50、Contact Damage = 10。Target 可留空，生成时优先取 GameManager.Player。
-- 速度基数暂定 3.5（策划案未给基础速度）；第 1 波 ×1、第 2 波 ×1.05、第 9 波起 ×1.4。加速度暂定 30、接触击退 3、击退恢复窗口 0.15 秒，均可调。
+- 速度基数暂定 3.5（策划案未给基础速度）；第 1 波 ×1、第 2 波 ×1.05、第 6 晚 ×1.25、第 7 晚 ×1.30。加速度暂定 30、接触击退 3、击退恢复窗口 0.15 秒，均可调。
 
 公开只读属性：`EnemyType Type`、`Health Health`、`int SpawnId`（每次生成递增）、`float MoveSpeed`、`bool IsRooted`。公开方法：`Initialize(int wave, PlayerController player)`（生成后设置波次/目标）、`TakeDamage(DamageInfo info)`、`ApplyRoot(float duration)`、`Despawn()`、`OnSpawn()`、`OnDespawn()`。池自动调用后两项，调用方不要再次调用。
 
@@ -164,7 +164,8 @@ M2 死亡顺序：DropTable.Drop → `EnemyBase.Died` → GameEvents.EnemyKilled
 
 在场景始终启用的管理物体上挂一个 WaveSpawner；不需要物理组件。拖 `Rusher Prefab`（RusherAI 组件）、`Guard Bot Prefab`（GuardBotAI）、`Brute Prefab`（BruteAI）与 `Spawn Points`（一组空 Transform）。Guard/Brute 的 Type 由类固定，Rusher 保持 Enemy Type=Rusher。`Player` 可选，供编辑状态 Gizmos 预览，开波时优先使用 GameManager.Player。
 
-- 波次预算 `4 + 3 × wave`；Rusher/Guard/Brute 花费 1/2/4。有效 Guard 从第 3 波、Brute 从第 6 波开始，每波先保证各一只，再随机使用剩余预算；未接后续类型时以现有类型填满预算。
+- 前六晚的敌人预算 `4 + 3 × wave`；Rusher/Guard/Brute 花费 1/2/4。有效 Guard 从第 3 波、Brute 从第 6 波开始，每波先保证各一只，再随机使用剩余预算；未接后续类型时以现有类型填满预算。
+- 第七晚普通敌人预算为 0，开场直接在安保区生成一个 Security Overseer。Boss 未生成或仍存活时，本晚不能结算。
 - `Spawn Interval = 1.5` 秒游戏时间，首批立即生成。`Enemies Per Burst = 3` 是策划案未指定的可调默认值。
 - `Minimum Spawn Distance = 8`，每个敌人生成前重新筛选距离玩家 ≥8 且启用的刷怪点；同批不重复使用同一 Transform。有效点少于批量时缩小本批，余下预算留到下一批。无合法点就等待重试，保留全部预算。
 - Rusher 是确保任何预算余数都能填满的必要引用；缺失/类型不匹配时保留计划等待，不错误清波。完全未配置时 HUD 暂显示按 Rusher 数量估计的预算；引用有效后显示实际敌人数。
@@ -290,4 +291,4 @@ MasterVolume 限 0..1，写 AudioListener.volume 和 PlayerPrefs 的 `NightShift
 & 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\GameplayProject1' -executeMethod M5Verification.Run -logFile 'F:\UCSC\CMPM125\GameplayProject1\Logs\m5-verification.log'
 ```
 
-五条 Play Mode 验证命令不要加 `-quit`，否则会在跨帧检查完成前退出。以退出码 0 和对应日志中的 `M1_VERIFY PASS` 至 `M5_VERIFY PASS` 判断测试通过；失败/超时退出 1。测试使用普通游戏时间验证计时逻辑，同时使用非缩放时间监视暂停与超时。测试从对应 START 标记起捕获所有 Error/Exception/Assert，不屏蔽游戏错误。M1–M3 覆盖早期系统回归，M4 覆盖反馈/暂停/金币事件，M5 覆盖扇形和 Brute；这些脚本不能代替正式场景十波通关与 UI/音画试玩。
+五条 Play Mode 验证命令不要加 `-quit`，否则会在跨帧检查完成前退出。以退出码 0 和对应日志中的 `M1_VERIFY PASS` 至 `M5_VERIFY PASS` 判断测试通过；失败/超时退出 1。测试使用普通游戏时间验证计时逻辑，同时使用非缩放时间监视暂停与超时。测试从对应 START 标记起捕获所有 Error/Exception/Assert，不屏蔽游戏错误。M1–M3 覆盖早期系统回归，M4 覆盖反馈/暂停/金币事件，M5 覆盖扇形和 Brute；这些脚本不能代替正式场景七晚通关与 UI/音画试玩。

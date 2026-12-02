@@ -8,7 +8,7 @@ public class GameManager : MonoBehaviour
     public GameState State { get; private set; } = GameState.MainMenu;
     public int Coins { get; private set; }
     public int CurrentWave { get; private set; }
-    public const int TotalWaves = 10;
+    public const int TotalWaves = 7;
     public PlayerController Player => player;
 
     [Header("Scene References")]

@@ -89,14 +89,13 @@ public static partial class NightShiftBuilder
         MakeFilled(recallFill);
         Text recallText = Txt(plate, "Recall Text", TL, TL, new Vector2(52f, -40f), new Vector2(125f, 9f), "", 7, DimText, TextAnchor.MiddleLeft, null);
 
-        // Night progress: moon, ten wave pips, sun.
-        RectTransform night = Pic(hud, "Night", TC, TC, new Vector2(0f, -6f), new Vector2(212f, 26f), sprites["ui_frame"]).rectTransform;
+        RectTransform night = Pic(hud, "Night", TC, TC, new Vector2(0f, -6f), new Vector2(52f + 16f * GameManager.TotalWaves, 26f), sprites["ui_frame"]).rectTransform;
         Pic(night, "Moon", ML, ML, new Vector2(5f, 0f), new Vector2(16f, 16f), sprites["ico_moon"]);
         Pic(night, "Sun", MR, MR, new Vector2(-5f, 0f), new Vector2(16f, 16f), sprites["ico_sun"]);
         var pips = new List<Image>();
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < GameManager.TotalWaves; i++)
             pips.Add(Pic(night, "Wave Pip", ML, ML, new Vector2(29f + i * 16f, 0f), new Vector2(10f, 10f), sprites["pip_todo"]));
-        Text waveText = Txt(hud, "Wave", TC, TC, new Vector2(0f, -34f), new Vector2(160f, 14f), "WAVE 1", 11, Accent, TextAnchor.MiddleCenter, null);
+        Text waveText = Txt(hud, "Wave", TC, TC, new Vector2(0f, -34f), new Vector2(160f, 14f), Loc.Format("hud.wave", 1), 11, Accent, TextAnchor.MiddleCenter, null);
         waveText.fontStyle = FontStyle.Bold;
         AddOutline(waveText);
         Text timerText = Txt(hud, "Timer", TC, TC, new Vector2(0f, -48f), new Vector2(80f, 10f), "0:00", 7, DimText, TextAnchor.MiddleCenter, null);
@@ -122,7 +121,7 @@ public static partial class NightShiftBuilder
         Fill(banner, "Strip", null, new Color(0f, 0f, 0f, 0.6f), 0f);
         Band(banner, "Hazard Top", true, 3f);
         Band(banner, "Hazard Bottom", false, 3f);
-        Text bannerText = StretchText(banner, "Text", "WAVE 1", 18, Accent, TextAnchor.MiddleCenter, null);
+        Text bannerText = StretchText(banner, "Text", Loc.Format("hud.banner.wave", 1), 18, Accent, TextAnchor.MiddleCenter, null);
         bannerText.fontStyle = FontStyle.Bold;
         AddOutline(bannerText);
 

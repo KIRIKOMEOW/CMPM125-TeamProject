@@ -6,7 +6,7 @@ Nov 3, 2026 · Futaba
 
 ## Overview
 
-**Night Shift** is a 2D top-down wave-survival shooter: you are Kestrel, a night-shift guard who fights with returning throwing blades and must hold a warehouse against 10 waves of intruders until dawn. Between waves you spend coins in a shop to upgrade your gear.
+**Night Shift** is a 2D top-down wave-survival shooter: you are Kestrel, a night-shift guard who fights with returning throwing blades and must defend a warehouse for six nights and defeat the Security Overseer on the seventh. Between waves you spend coins in a shop to upgrade your gear.
 
 | Item | Detail |
 | --- | --- |
@@ -28,9 +28,9 @@ Nov 3, 2026 · Futaba
 
 ## Core loop and controls
 
-A run is 10 waves: fight a wave, spend coins in the shop, then fight a harder wave. Dying sends you to Game Over; clearing wave 10 is dawn and a win.
+A run lasts seven nights. Clear each of the first six and visit the shop. Night seven starts with the three-phase Security Overseer. Defeat it to win. Losing all HP ends the run.
 
-Flow: Main Menu → Fight wave N → (wave cleared) → Wave 10 cleared? → yes: Victory / no: Shop → next wave → Fight wave N+1. During a wave, HP reaching 0 → Game Over → retry → Main Menu.
+Main Menu → Nights 1–6 (fight, then shop) → Night 7 (Boss) → Victory.
 
 Esc pauses the game at any point during a wave. The shop and all menus pause time with `Time.timeScale = 0`.
 
@@ -81,9 +81,9 @@ Esc pauses the game at any point during a wave. The shop and all menus pause tim
 
 ### Wave spawner
 
-- Enemy budget per wave = 4 + 3 × wave number. Rushers cost 1, Guard Bots 2, Brutes 4.
+- Enemy budget for each of nights 1–6 = 4 + 3 × wave number. Rushers cost 1, Guard Bots 2, Brutes 4.
 - Enemies spawn in bursts every 1.5 s from spawn points at least 8 units from the player.
-- After the last enemy dies: 3 s pause, then the shop opens. Wave 10 cleared = dawn = Victory.
+- After each regular night, the shop opens after 3 s. On night seven, the Boss spawns immediately. Its defeat starts the 3 s victory transition.
 
 ### Drops (adaptive)
 
@@ -128,7 +128,7 @@ Esc pauses the game at any point during a wave. The shop and all menus pause tim
 
 - Waves 1 to 2 teach throwing and recalling blades with Rushers only.
 - Wave 3 adds Guard Bots and introduces cover. Wave 6 adds Brutes.
-- Each wave also gives enemies +5% speed, capped at +40% by wave 9.
+- Enemy speed increases by 5% per night, reaching +25% on night six and +30% on the Boss night.
 - Target income is about 40 coins per wave, so the player can buy one upgrade per wave and must choose between power and healing.
 - Playtest goal: an average player reaches wave 6 on a first run and can win within 2 to 3 runs.
 
