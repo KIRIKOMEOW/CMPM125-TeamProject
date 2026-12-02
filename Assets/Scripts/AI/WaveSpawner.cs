@@ -196,7 +196,7 @@ public class WaveSpawner : MonoBehaviour
             return;
         }
         boss.Initialize(CurrentWave, player);
-        boss.ActivateBoss();
+        boss.ActivateBoss((guardBotPrefab as GuardBotAI)?.ProjectilePrefab);
         bossInstance = boss;
         liveEnemies[boss] = boss.SpawnId;
         bossPending = false;
