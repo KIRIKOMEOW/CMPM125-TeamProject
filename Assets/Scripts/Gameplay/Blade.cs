@@ -10,6 +10,8 @@ public class Blade : MonoBehaviour, IPoolable
     [SerializeField] private float returnSpeed = 24f;
     [SerializeField] private float flightRange = 10f;
     [SerializeField] private float catchDistance = 0.25f;
+    [Header("Ground Pickup")]
+    [SerializeField, Min(0.01f)] private float pickupDistance = 0.65f;
     [SerializeField] private LayerMask wallLayers;
     [SerializeField] private LayerMask hitLayers = ~0;
 
@@ -19,6 +21,7 @@ public class Blade : MonoBehaviour, IPoolable
     private readonly Dictionary<Component, int> hitTargets = new Dictionary<Component, int>();
     private readonly HashSet<Rigidbody2D> pushedBodies = new HashSet<Rigidbody2D>();
     private Rigidbody2D body;
+    private Collider2D ownerPickupCollider;
     private CircleCollider2D hitCollider;
     private PlayerController owner;
     private BladeRecall.RecallVolley volley;
@@ -52,6 +55,7 @@ public class Blade : MonoBehaviour, IPoolable
         ClearAnchor();
         state = FlightState.Inactive;
         owner = null;
+        ownerPickupCollider = null;
         volley = null;
         hitTargets.Clear();
         pushedBodies.Clear();
@@ -67,6 +71,7 @@ public class Blade : MonoBehaviour, IPoolable
         ClearAnchor();
         if (owner != null) owner.OnBladeDespawned(this);
         owner = null;
+        ownerPickupCollider = null;
         volley = null;
         state = FlightState.Inactive;
         hitTargets.Clear();
@@ -79,6 +84,7 @@ public class Blade : MonoBehaviour, IPoolable
     internal void Launch(PlayerController player, Vector2 aim, int hitDamage, float hitKnockback)
     {
         owner = player;
+        ownerPickupCollider = player.GetComponent<Collider2D>();
         direction = aim.sqrMagnitude > 0f ? aim.normalized : Vector2.right;
         damage = hitDamage;
         knockback = hitKnockback;
@@ -137,9 +143,43 @@ public class Blade : MonoBehaviour, IPoolable
 
     private void LateUpdate()
     {
-        if (state == FlightState.Resting && GameManager.Instance != null
-            && GameManager.Instance.State == GameState.Playing)
-            FollowAnchor();
+        if (state != FlightState.Resting || GameManager.Instance == null
+            || GameManager.Instance.State != GameState.Playing) return;
+        FollowAnchor();
+        TryGroundPickup();
+    }
+
+    private void TryGroundPickup()
+    {
+        if (owner == null || owner.Health == null || owner.Health.IsDead) return;
+        Vector2 bladePosition = transform.position;
+        Vector2 ownerPosition = owner.transform.position;
+        Vector2 closest = ownerPickupCollider != null && ownerPickupCollider.enabled
+            ? ownerPickupCollider.ClosestPoint(bladePosition) : ownerPosition;
+        // Resting blades are not simulated, so use proximity instead of trigger callbacks.
+        // Allow a small reach beyond the player's collider, capped by center distance.
+        if ((bladePosition - ownerPosition).sqrMagnitude > pickupDistance * pickupDistance
+            || (bladePosition - closest).sqrMagnitude > pickupDistance * pickupDistance) return;
+
+        Vector2 delta = bladePosition - ownerPosition;
+        float distance = delta.magnitude;
+        if (distance > 0.001f)
+        {
+            ContactFilter2D filter = new ContactFilter2D();
+            filter.SetLayerMask(wallLayers);
+            filter.useTriggers = false;
+            Physics2D.Raycast(ownerPosition, delta / distance, filter, castHits, distance);
+            foreach (RaycastHit2D hit in castHits)
+            {
+                // Permit picking up blades embedded on the accessible face of a prop,
+                // but do not collect through an intervening solid wall.
+                if (IsIgnored(hit.collider)) continue;
+                if (hit.collider == stuckCollider && hit.distance >= distance - 0.06f) continue;
+                if (hit.distance < distance - 0.01f) return;
+            }
+        }
+
+        CompleteReturn();
     }
 
     private void FixedUpdate()
@@ -324,5 +364,6 @@ public class Blade : MonoBehaviour, IPoolable
         returnSpeed = Mathf.Max(0.01f, returnSpeed);
         flightRange = Mathf.Max(0f, flightRange);
         catchDistance = Mathf.Max(0.01f, catchDistance);
+        pickupDistance = Mathf.Max(0.01f, pickupDistance);
     }
 }
