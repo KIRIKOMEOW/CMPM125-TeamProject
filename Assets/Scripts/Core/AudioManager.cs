@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public enum SfxId { Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick }
+public enum SfxId { Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick, EmptyAmmo, RecallBlocked }
 
 [DisallowMultipleComponent]
 public class AudioManager : MonoBehaviour
@@ -25,7 +25,8 @@ public class AudioManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float sfxVolume = 1f;
     [SerializeField, Range(0f, 1f)] private float musicVolume = 0.5f;
 
-    private readonly AudioClip[] clips = new AudioClip[9];
+    private readonly AudioClip[] clips = new AudioClip[Enum.GetValues(typeof(SfxId)).Length];
+    private AudioClip generatedEmptyAmmo, generatedRecallBlocked;
     private AudioSource[] sfxSources;
     private int nextVoice;
     private float masterVolume = 1f;
@@ -66,6 +67,12 @@ public class AudioManager : MonoBehaviour
             }
         }
 
+        // Supply original retro feedback even in scenes built before these IDs existed.
+        if (clips[(int)SfxId.EmptyAmmo] == null)
+            clips[(int)SfxId.EmptyAmmo] = generatedEmptyAmmo = CreateFailureClip(false);
+        if (clips[(int)SfxId.RecallBlocked] == null)
+            clips[(int)SfxId.RecallBlocked] = generatedRecallBlocked = CreateFailureClip(true);
+
         sfxSources = new AudioSource[Mathf.Clamp(sfxVoiceCount, 1, 32)];
         for (int i = 0; i < sfxSources.Length; i++)
         {
@@ -77,6 +84,42 @@ public class AudioManager : MonoBehaviour
             sfxSources[i] = source;
         }
         PrepareMusicSource();
+    }
+
+    private static AudioClip CreateFailureClip(bool recallBlocked)
+    {
+        const int rate = 44100;
+        float duration = recallBlocked ? 0.17f : 0.075f;
+        int count = Mathf.CeilToInt(duration * rate);
+        float[] samples = new float[count];
+        var rng = new System.Random(73);
+        float phase = 0f;
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float fade = Mathf.Clamp01(Mathf.Min(i, count - 1 - i) / 100f);
+            if (recallBlocked)
+            {
+                // Two descending, muted electronic rejection beeps.
+                float local = t < 0.085f ? t : t - 0.085f;
+                float frequency = t < 0.085f ? 490f : 290f;
+                phase += frequency / rate;
+                float envelope = Mathf.Clamp01(local / 0.004f) *
+                    Mathf.Clamp01((0.062f - local) / 0.012f);
+                samples[i] = Mathf.Sin(phase * 2f * Mathf.PI) * 0.28f * envelope * fade;
+            }
+            else
+            {
+                // Short metallic dry click with a falling mechanical tick.
+                phase += Mathf.Lerp(1350f, 280f, t / duration) / rate;
+                float noise = (float)rng.NextDouble() * 2f - 1f;
+                samples[i] = (noise * 0.24f + Mathf.Sin(phase * 2f * Mathf.PI) * 0.16f)
+                    * Mathf.Exp(-65f * t) * fade;
+            }
+        }
+        AudioClip clip = AudioClip.Create(recallBlocked ? "Recall Blocked" : "Empty Ammo", count, 1, rate, false);
+        clip.SetData(samples, 0);
+        return clip;
     }
 
     private void OnEnable()
@@ -128,6 +171,8 @@ public class AudioManager : MonoBehaviour
     {
         if (Instance == this)
             Instance = null;
+        if (generatedEmptyAmmo != null) Destroy(generatedEmptyAmmo);
+        if (generatedRecallBlocked != null) Destroy(generatedRecallBlocked);
     }
 
     private void OnApplicationPause(bool paused)
