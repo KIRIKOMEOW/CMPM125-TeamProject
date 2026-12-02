@@ -129,7 +129,7 @@ public class HUDController : MonoBehaviour
             if (Time.unscaledTime >= nextBossSearch)
             {
                 nextBossSearch = Time.unscaledTime + 0.2f;
-                foreach (BruteAI brute in FindObjectsByType<BruteAI>(FindObjectsSortMode.None))
+                foreach (BruteAI brute in FindObjectsByType<BruteAI>())
                     if (brute.IsBoss && brute.Health != null && !brute.Health.IsDead)
                     {
                         displayedBoss = brute;
