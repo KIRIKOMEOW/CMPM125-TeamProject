@@ -250,6 +250,21 @@ public class BruteAI : EnemyBase
         return hit.collider == null ? range : hit.distance;
     }
 
+    // Laser collision has no maximum range. A finite visual fallback keeps
+    // the renderers valid if a ray never encounters a wall or prop.
+    private const float OpenLaserVisualDistance = 1000f;
+
+    private float LaserDistance(Vector2 origin, Vector2 direction)
+    {
+        return DirectionLength(origin, direction, Mathf.Infinity);
+    }
+
+    private float LaserVisualDistance(Vector2 origin, Vector2 direction)
+    {
+        float distance = LaserDistance(origin, direction);
+        return float.IsInfinity(distance) ? OpenLaserVisualDistance : distance;
+    }
+
     private float CurrentSweepArc => BossPhase == 3 ? 120f : BossPhase == 2 ? 60f : 30f;
 
     private LineRenderer CreateBeamLayer(string label, int order)
@@ -382,7 +397,7 @@ public class BruteAI : EnemyBase
         {
             float angle = Mathf.Lerp(-arc * 0.5f, arc * 0.5f, i / (float)SweepSamples);
             Vector2 direction = Quaternion.Euler(0f, 0f, angle) * lockedAim;
-            Vector2 point = origin + direction * DirectionLength(origin, direction, bossAttackRange);
+            Vector2 point = origin + direction * LaserVisualDistance(origin, direction);
             sweepVertices[i + 1] = sweepRenderer.transform.InverseTransformPoint(point);
             sweepOutline.SetPosition(i + 1, point);
         }
@@ -408,7 +423,7 @@ public class BruteAI : EnemyBase
     {
         if (!EnsureBeamVisuals()) return;
         Vector2 origin = LaserOrigin;
-        float length = DirectionLength(origin, lockedAim, bossAttackRange);
+        float length = LaserVisualDistance(origin, lockedAim);
         Vector2 end = origin + lockedAim * length;
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 19f);
 
@@ -454,7 +469,7 @@ public class BruteAI : EnemyBase
         Vector2 delta = (Vector2)Target.transform.position - origin;
         float along = Vector2.Dot(delta, lockedAim);
         float side = Mathf.Abs(delta.x * lockedAim.y - delta.y * lockedAim.x);
-        if (along >= 0f && along <= DirectionLength(origin, lockedAim, bossAttackRange) && side <= beamHalfWidth &&
+        if (along >= 0f && along <= LaserDistance(origin, lockedAim) && side <= beamHalfWidth &&
             !Physics2D.Raycast(origin, delta.normalized, delta.magnitude, LayerMask.GetMask("World", "Prop")))
             Target.GetComponent<IDamageable>()?.TakeDamage(new DamageInfo
             {
