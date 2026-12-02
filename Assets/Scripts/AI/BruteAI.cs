@@ -50,6 +50,8 @@ public class BruteAI : EnemyBase
     private int shownPhase;
     [Header("Overseer Beam Visuals")]
     [SerializeField] private Color aimColor = new Color(1f, 0.26f, 0.12f, 1f);
+    [Tooltip("Laser origin relative to the center of the 48px boss sprite, in normalized sprite coordinates. Follows body animation and horizontal flip.")]
+    [SerializeField] private Vector2 laserOriginOffset = new Vector2(2.5f / 48f, -1.5f / 48f);
     [SerializeField] private Color laserColor = new Color(1f, 0.28f, 0.06f, 1f);
     [SerializeField, Range(0.5f, 2f)] private float laserGlowScale = 1.3f;
     private LineRenderer beamLine, beamGlow, beamCore, aimRailLeft, aimRailRight, sweepOutline, aimProgress;
@@ -218,14 +220,29 @@ public class BruteAI : EnemyBase
         return Sprite.Create(tex, new Rect(0, 0, n, n), pivot, ppu);
     }
 
-    private float BeamLength()
+    private Vector2 LaserOrigin
     {
-        return DirectionLength(lockedAim, bossAttackRange);
+        get
+        {
+            if (bossBody == null || bossBody.sprite == null)
+                return transform.TransformPoint(laserOriginOffset);
+            Sprite sprite = bossBody.sprite;
+            Vector2 pixel = (new Vector2(0.5f, 0.5f) + laserOriginOffset) * sprite.rect.size;
+            Vector2 local = (pixel - sprite.pivot) / sprite.pixelsPerUnit;
+            if (bossBody.flipX) local.x = -local.x;
+            if (bossBody.flipY) local.y = -local.y;
+            return bossBody.transform.TransformPoint(local);
+        }
     }
 
     private float DirectionLength(Vector2 direction, float range)
     {
-        RaycastHit2D hit = Physics2D.Raycast(Body.position, direction, range,
+        return DirectionLength(Body.position, direction, range);
+    }
+
+    private float DirectionLength(Vector2 origin, Vector2 direction, float range)
+    {
+        RaycastHit2D hit = Physics2D.Raycast(origin, direction, range,
             LayerMask.GetMask("World", "Prop"));
         return hit.collider == null ? range : hit.distance;
     }
@@ -355,14 +372,14 @@ public class BruteAI : EnemyBase
     private void DrawSweepPreview(float pulse)
     {
         float arc = CurrentSweepArc;
-        Vector2 origin = Body.position;
+        Vector2 origin = LaserOrigin;
         sweepVertices[0] = sweepRenderer.transform.InverseTransformPoint(origin);
         sweepOutline.SetPosition(0, origin);
         for (int i = 0; i <= SweepSamples; i++)
         {
             float angle = Mathf.Lerp(-arc * 0.5f, arc * 0.5f, i / (float)SweepSamples);
             Vector2 direction = Quaternion.Euler(0f, 0f, angle) * lockedAim;
-            Vector2 point = origin + direction * DirectionLength(direction, bossAttackRange);
+            Vector2 point = origin + direction * DirectionLength(origin, direction, bossAttackRange);
             sweepVertices[i + 1] = sweepRenderer.transform.InverseTransformPoint(point);
             sweepOutline.SetPosition(i + 1, point);
         }
@@ -387,13 +404,8 @@ public class BruteAI : EnemyBase
     private void DrawBeam(bool firing)
     {
         if (!EnsureBeamVisuals()) return;
-        Vector2 origin = Body.position;
-        float range = state == BruteState.WindUp
-            ? Mathf.Min(bossAttackRange, bossChargeSpeed * chargeDuration *
-                (bruteMoveSpeed > 0.0001f ? MoveSpeed / bruteMoveSpeed : 1f) *
-                (BossPhase == 3 ? 1.2f : 1f))
-            : bossAttackRange;
-        float length = DirectionLength(lockedAim, range);
+        Vector2 origin = LaserOrigin;
+        float length = DirectionLength(origin, lockedAim, bossAttackRange);
         Vector2 end = origin + lockedAim * length;
         float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 19f);
 
@@ -434,11 +446,12 @@ public class BruteAI : EnemyBase
         float t = Mathf.Clamp01((Time.time - sweepStart) / sweepDuration);
         lockedAim = Quaternion.Euler(0f, 0f, Mathf.Lerp(-sweepArc / 2f, sweepArc / 2f, t)) * sweepCenter;
         DrawBeam(true);
-        Vector2 delta = (Vector2)Target.transform.position - Body.position;
+        Vector2 origin = LaserOrigin;
+        Vector2 delta = (Vector2)Target.transform.position - origin;
         float along = Vector2.Dot(delta, lockedAim);
         float side = Mathf.Abs(delta.x * lockedAim.y - delta.y * lockedAim.x);
-        if (along >= 0f && along <= BeamLength() && side <= beamHalfWidth &&
-            !Physics2D.Raycast(Body.position, delta.normalized, delta.magnitude, LayerMask.GetMask("World", "Prop")))
+        if (along >= 0f && along <= DirectionLength(origin, lockedAim, bossAttackRange) && side <= beamHalfWidth &&
+            !Physics2D.Raycast(origin, delta.normalized, delta.magnitude, LayerMask.GetMask("World", "Prop")))
             Target.GetComponent<IDamageable>()?.TakeDamage(new DamageInfo
             {
                 amount = bossBeamDamage, knockback = lockedAim * 6f, source = gameObject
@@ -519,6 +532,8 @@ public class BruteAI : EnemyBase
                 break;
             default:
                 state = BruteState.BeamWindUp;
+                Vector2 laserAim = (Vector2)Target.transform.position - LaserOrigin;
+                if (laserAim.sqrMagnitude > 0.0001f) lockedAim = laserAim.normalized;
                 comboRemaining = 1;
                 break;
         }
