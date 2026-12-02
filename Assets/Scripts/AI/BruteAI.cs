@@ -60,6 +60,9 @@ public class BruteAI : EnemyBase
     private LineRenderer beamLine, beamGlow, beamCore, aimRailLeft, aimRailRight, sweepOutline, aimProgress;
     [SerializeField] private Color chargeWarningColor = new Color(1f, 0.73f, 0.16f, 1f);
     [SerializeField, Range(0.2f, 1f)] private float chargeWarningWidthScale = 0.55f;
+    [SerializeField] private Color chargeLandingColor = new Color(1f, 0.43f, 0.10f, 1f);
+    private LineRenderer chargeLandingOutline, chargeLandingCrossA, chargeLandingCrossB;
+    private readonly RaycastHit2D[] chargeLandingHits = new RaycastHit2D[32];
     private readonly LineRenderer[] chargeChevrons = new LineRenderer[12];
     // Each narrow strip is clipped independently so the beam follows corners
     // and curved colliders instead of using one flat center-ray endpoint.
@@ -430,8 +433,77 @@ public class BruteAI : EnemyBase
 
     private void HideChargeWarning()
     {
+        if (chargeLandingOutline != null) chargeLandingOutline.enabled = false;
+        if (chargeLandingCrossA != null) chargeLandingCrossA.enabled = false;
+        if (chargeLandingCrossB != null) chargeLandingCrossB.enabled = false;
         foreach (LineRenderer arrow in chargeChevrons)
             if (arrow != null) arrow.enabled = false;
+    }
+
+    private float PredictChargeLanding(Vector2 direction, float range, Collider2D collider)
+    {
+        if (collider == null) return DirectionLength(direction, range);
+        ContactFilter2D filter = new ContactFilter2D();
+        filter.SetLayerMask(chargeBlockingLayers.value != 0 ? chargeBlockingLayers : (LayerMask)LayerMask.GetMask("World", "Prop"));
+        filter.useTriggers = false;
+        int count = collider.Cast(direction, filter, chargeLandingHits, range);
+        float distance = range;
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit2D hit = chargeLandingHits[i];
+            if (hit.collider != null && hit.collider.attachedRigidbody != Body)
+                distance = Mathf.Min(distance, Mathf.Max(0f, hit.distance - Physics2D.defaultContactOffset));
+        }
+        return distance;
+    }
+
+    private void DrawChargeLanding(Vector2 destination, Collider2D collider, float progress)
+    {
+        if (chargeLandingOutline == null)
+        {
+            chargeLandingOutline = CreateBeamLayer("Overseer Landing Footprint", 108);
+            chargeLandingOutline.positionCount = 48;
+            chargeLandingOutline.loop = true;
+            chargeLandingCrossA = CreateBeamLayer("Overseer Landing Cross A", 109);
+            chargeLandingCrossB = CreateBeamLayer("Overseer Landing Cross B", 109);
+        }
+        Vector2 center = destination;
+        Vector2 extents = new Vector2(0.65f, 0.8f);
+        if (collider != null)
+        {
+            center += (Vector2)collider.bounds.center - Body.position;
+            extents = (Vector2)collider.bounds.extents;
+        }
+        extents.x = Mathf.Max(0.15f, extents.x);
+        extents.y = Mathf.Max(0.15f, extents.y);
+        Color color = chargeLandingColor;
+        color.a = 0.65f + 0.35f * progress;
+        chargeLandingOutline.startColor = chargeLandingOutline.endColor = color;
+        chargeLandingOutline.startWidth = chargeLandingOutline.endWidth = 0.035f + progress * 0.018f;
+        // Draw the projected capsule footprint with the same axis and size as the body.
+        bool vertical = extents.y >= extents.x;
+        float radius = Mathf.Min(extents.x, extents.y);
+        float straight = Mathf.Abs(extents.y - extents.x);
+        for (int i = 0; i < chargeLandingOutline.positionCount; i++)
+        {
+            float angle = i * Mathf.PI * 2f / chargeLandingOutline.positionCount;
+            Vector2 unit = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            Vector2 offset;
+            if (collider is CapsuleCollider2D)
+            {
+                offset = unit * radius;
+                if (vertical) offset.y += Mathf.Sign(unit.y) * straight;
+                else offset.x += Mathf.Sign(unit.x) * straight;
+            }
+            else offset = Vector2.Scale(unit, extents);
+            chargeLandingOutline.SetPosition(i, center + offset);
+        }
+        chargeLandingOutline.enabled = true;
+        float crossSize = radius * 0.48f;
+        DrawLine(chargeLandingCrossA, center + new Vector2(-crossSize, -crossSize),
+            center + new Vector2(crossSize, crossSize), 0.045f, color);
+        DrawLine(chargeLandingCrossB, center + new Vector2(-crossSize, crossSize),
+            center + new Vector2(crossSize, -crossSize), 0.045f, color);
     }
 
     private void DrawChargeWarning()
@@ -443,19 +515,22 @@ public class BruteAI : EnemyBase
         Vector2 normal = new Vector2(-direction.y, direction.x);
         float speed = bossChargeSpeed * (bruteMoveSpeed > 0.0001f ? MoveSpeed / bruteMoveSpeed : 1f)
             * (BossPhase == 3 ? 1.2f : 1f);
-        float range = speed * chargeDuration;
+        // Rigidbody damping reduces the distance covered by each physics step.
+        // Match the existing dash velocity and fixed-step integration without changing gameplay.
+        float range = speed * chargeDuration / (1f + Body.linearDamping * Time.fixedDeltaTime);
         float length = DirectionLength(direction, range);
         float halfWidth = 0.55f;
         Collider2D collider = GetComponent<Collider2D>();
         if (collider != null) halfWidth = Mathf.Max(0.35f, Mathf.Max(collider.bounds.extents.x, collider.bounds.extents.y) * 0.8f);
+        float landingDistance = PredictChargeLanding(direction, range, collider);
         halfWidth *= chargeWarningWidthScale;
         float progress = 1f - Mathf.Clamp01((phaseUntil - Time.time) / Mathf.Max(0.01f, aimWindupDuration));
         Color baseColor = chargeWarningColor;
         baseColor.a = 0.10f + progress * 0.10f;
         if (EnsureLaserMeshes())
-            DrawClippedStripLayer(0, origin, direction, halfWidth * 2f, baseColor, range);
+            DrawClippedStripLayer(0, origin, direction, halfWidth * 2f, baseColor, landingDistance);
         else
-            DrawLine(beamGlow, origin, origin + direction * length, halfWidth * 2f, baseColor);
+            DrawLine(beamGlow, origin, origin + direction * Mathf.Min(length, landingDistance), halfWidth * 2f, baseColor);
 
         // Keep complete chevrons in the portion of the corridor clear across its width.
         // The translucent strip can extend farther on either side to match the obstacle.
@@ -464,7 +539,7 @@ public class BruteAI : EnemyBase
             float offset = Mathf.Lerp(-halfWidth, halfWidth, i / (float)LaserStrips);
             length = Mathf.Min(length, DirectionLength(origin + normal * offset, direction, range));
         }
-        length = Mathf.Max(0f, length - 0.035f);
+        length = Mathf.Max(0f, Mathf.Min(length, landingDistance) - 0.035f);
         // Repeating industrial chevrons point along the dash, rather than a laser sight.
         int count = Mathf.Clamp(Mathf.FloorToInt(length / 0.85f), 0, chargeChevrons.Length);
         for (int i = 0; i < count; i++)
@@ -489,6 +564,7 @@ public class BruteAI : EnemyBase
             arrow.SetPosition(2, tail - normal * halfWidth);
             arrow.enabled = true;
         }
+        DrawChargeLanding(origin + direction * landingDistance, collider, progress);
     }
 
     private void DrawSweepPreview(float pulse)
