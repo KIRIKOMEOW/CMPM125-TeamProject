@@ -151,7 +151,7 @@ public class HUDController : MonoBehaviour
         int hp = displayedBoss.Health.CurrentHP;
         int max = displayedBoss.Health.MaxHP;
         float fraction = max > 0 ? Mathf.Clamp01((float)hp / max) : 0f;
-        int phase = fraction <= 0.25f ? 3 : fraction <= 0.6f ? 2 : 1;
+        int phase = displayedBoss.BossPhase;
         bossFill.fillAmount = fraction;
         bossFill.color = new Color32(220, 56, 70, 255);
         bossTitle.font = bossPhase.font = bossValue.font = Loc.Font;
@@ -191,7 +191,7 @@ public class HUDController : MonoBehaviour
         bossFill.fillOrigin = 0;
 
         // Mark the phase thresholds on the same health scale.
-        foreach (float threshold in new[] { 0.25f, 0.6f })
+        foreach (float threshold in new[] { 0.30f, 0.65f })
             BossImage(track.rectTransform, "Phase Threshold", null, new Color32(20, 18, 32, 255),
                 new Vector2(0.5f, 0.5f), new Vector2((threshold - 0.5f) * 280f, 0f), new Vector2(1f, 8f));
         bossValue = BossText(bossPanel, "HP Value", new Vector2(0f, -15f),
