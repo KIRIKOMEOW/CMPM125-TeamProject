@@ -46476,6 +46476,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f59d652a76725444bb0022481da0f75e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WarehouseDarkness
+  enemyLightPenetration: 0.2
+  wallLightPenetration: 0.08
   player: {fileID: 358417751}
   gameCamera: {fileID: 1524068846}
   environmentalLighting: {fileID: 3114220}

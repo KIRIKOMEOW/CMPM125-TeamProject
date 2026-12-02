@@ -4,6 +4,10 @@ using UnityEngine.Rendering;
 [DisallowMultipleComponent]
 public class WarehouseDarkness : MonoBehaviour
 {
+    [Header("Surface Illumination")]
+    [Range(0f, 1f)] public float enemyLightPenetration = 0.45f;
+    [Range(0f, 0.5f)] public float wallLightPenetration = 0.08f;
+
     [Header("References")]
     public Transform player;
     public Camera gameCamera;
@@ -30,7 +34,7 @@ public class WarehouseDarkness : MonoBehaviour
     public KeyCode toggleKey = KeyCode.F;
 
     [Header("Flashlight Shadows")]
-    public LayerMask flashlightBlockingLayers = (1 << 9) | (1 << 10);
+    public LayerMask flashlightBlockingLayers = (1 << 7) | (1 << 9) | (1 << 10);
     [Range(32, 256)] public int flashlightRayCount = 128;
     [Range(0.01f, 0.5f)] public float shadowSoftness = 0.08f;
 
@@ -64,7 +68,7 @@ public class WarehouseDarkness : MonoBehaviour
             return;
         }
         if (flashlightBlockingLayers.value == 0)
-            flashlightBlockingLayers = LayerMask.GetMask("World", "Prop");
+            flashlightBlockingLayers = LayerMask.GetMask("World", "Prop", "Enemy");
         darknessMaterial = new Material(darknessShader);
         CreateDarknessOverlay();
         RefreshEnvironmentalLights();
@@ -166,7 +170,9 @@ public class WarehouseDarkness : MonoBehaviour
         float halfAngle = Mathf.Clamp(flashlightAngle, 15f, 150f) * 0.5f;
         Vector2 origin = player.position;
 
-        // Ignore trigger-only decorations and pickups; only solid World/Prop colliders block light.
+        int enemyLayer = LayerMask.NameToLayer("Enemy");
+
+        // Only solid colliders on the selected layers block light.
         ContactFilter2D filter = new ContactFilter2D();
         filter.SetLayerMask(flashlightBlockingLayers);
         filter.useTriggers = false;
@@ -176,7 +182,15 @@ public class WarehouseDarkness : MonoBehaviour
             float angle = (aimAngle + Mathf.Lerp(-halfAngle, halfAngle, t)) * Mathf.Deg2Rad;
             Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             int hits = Physics2D.Raycast(origin, direction, filter, rayHits, range);
-            float distance = hits > 0 ? rayHits[0].distance : range;
+            float distance = range;
+            if (hits > 0 && rayHits[0].collider != null)
+            {
+                RaycastHit2D hit = rayHits[0];
+                bool isEnemy = hit.collider.gameObject.layer == enemyLayer;
+                float penetration = isEnemy ? enemyLightPenetration : wallLightPenetration;
+                // Reveal the front surface before fading into shadow.
+                distance = Mathf.Min(hit.distance + penetration, range);
+            }
             int group = i / 4;
             Vector4 packed = flashlightDistances[group];
             packed[i % 4] = distance;
