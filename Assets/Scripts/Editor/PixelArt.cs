@@ -119,6 +119,10 @@ public static class PixelArt
         Directory.CreateDirectory(Folder);
         var sprites = new Dictionary<string, Sprite>
         {
+            ["label_storage"] = Save("label_storage", GroundLabel("STORAGE", 80, new Color32(210, 190, 92, 180))),
+            ["label_loading"] = Save("label_loading", GroundLabel("LOADING BAY", 112, new Color32(232, 160, 76, 180))),
+            ["label_security"] = Save("label_security", GroundLabel("SECURITY", 88, new Color32(196, 92, 92, 180))),
+            ["label_server"] = Save("label_server", GroundLabel("SERVER ROOM", 104, new Color32(92, 200, 220, 180))),
             ["kestrel"] = Save("kestrel", Kestrel()),
             ["rusher"] = Save("rusher", Rusher()),
             ["guardbot"] = Save("guardbot", GuardBot()),
@@ -133,6 +137,30 @@ public static class PixelArt
             ["shadow_big"] = Save("shadow_big", Shadow(40, 12)),
             ["floor"] = Save("floor", FloorTile(), tiled: true),
             ["wall"] = Save("wall", WallTile(), tiled: true),
+            ["pillar"] = Save("pillar", StructuralPillar()),
+            ["storage_shelf"] = Save("storage_shelf", StorageShelf()),
+            ["server_rack"] = Save("server_rack", ServerRack()),
+            ["loading_platform"] = Save("loading_platform", LoadingPlatform()),
+            ["security_barrier"] = Save("security_barrier", SecurityBarrier()),
+            ["floor_hazard"] = Save("floor_hazard", FloorHazard(), tiled: true),
+            ["pallet"] = Save("pallet", WoodenPallet()),
+            ["storage_floor"] = Save("storage_floor", ZoneFloor(0), tiled: true),
+            ["server_floor"] = Save("server_floor", ZoneFloor(1), tiled: true),
+            ["dock_floor"] = Save("dock_floor", ZoneFloor(2), tiled: true),
+            ["security_floor"] = Save("security_floor", ZoneFloor(3), tiled: true),
+            ["vent"] = Save("vent", Vent()),
+            ["workbench"] = Save("workbench", Workbench()),
+            ["tool_cabinet"] = Save("tool_cabinet", ToolCabinet()),
+            ["paperwork"] = Save("paperwork", Paperwork()),
+            ["cable_run"] = Save("cable_run", CableRun()),
+            ["tire_marks"] = Save("tire_marks", TireMarks()),
+            ["parking_outline"] = Save("parking_outline", ParkingOutline()),
+            ["floor_arrow"] = Save("floor_arrow", FloorArrow()),
+            ["spill"] = Save("spill", Spill()),
+            ["floor_label"] = Save("floor_label", FloorLabel()),
+            ["console"] = Save("console", ConsoleUnit()),
+            ["contact_shadow"] = Save("contact_shadow", Solid(4, 4, new Color32(0, 0, 0, 65))),
+            ["service_pad"] = Save("service_pad", ServicePad()),
             ["pixel"] = Save("pixel", Solid(2, 2, White)),
             ["marker"] = Save("marker", Ring(16)),
             ["aim"] = Save("aim", AimChevron()),
@@ -675,6 +703,455 @@ public static class PixelArt
         return c;
     }
 
+    // ---------- Warehouse environmental assets ----------
+
+    // Full-size, non-repeating objects. Dimensions correspond to 32 PPU.
+    static Canvas StructuralPillar()
+    {
+        var c = new Canvas(48, 48);
+        c.Rect(0, 0, 48, 48, Ink);
+        c.Rect(2, 2, 44, 44, GreyDark);
+        c.Rect(3, 3, 42, 42, Steel);
+        c.Rect(7, 7, 34, 34, GreyDark);
+        c.Rect(10, 10, 28, 28, Ink);
+        c.Rect(12, 12, 24, 24, Steel);
+        c.Rect(12, 12, 3, 24, SteelLight);
+        c.Rect(12, 33, 24, 3, SteelLight);
+        c.Rect(33, 12, 3, 21, GreyDark);
+        c.Rect(12, 12, 24, 3, GreyDark);
+        c.Rect(18, 19, 1, 11, Grey);
+        c.Rect(29, 22, 1, 8, Grey);
+        c.Rect(12, 12, 24, 5, Hazard);
+        for (int y = 12; y < 17; y++)
+            for (int x = 12; x < 36; x++)
+                if (((x + y) / 4) % 2 == 0) c.Set(x, y, Ink);
+        foreach (var p in new[] { (5, 5), (40, 5), (5, 40), (40, 40) })
+        {
+            c.Rect(p.Item1, p.Item2, 3, 3, Ink);
+            c.Rect(p.Item1, p.Item2 + 1, 2, 2, SteelLight);
+        }
+        return c;
+    }
+
+    static Canvas StorageShelf()
+    {
+        var c = new Canvas(64, 224);
+        c.Rect(0, 0, 64, 224, Ink);
+        c.Rect(3, 3, 58, 218, GreyDark);
+        c.Rect(7, 8, 50, 208, Wall);
+        var rng = new System.Random(31);
+        for (int bay = 0; bay < 6; bay++)
+        {
+            int y = 12 + bay * 33;
+            c.Rect(7, y, 50, 3, Steel);
+            c.Rect(8, y + 2, 48, 1, GreyLight);
+            for (int col = 0; col < 2; col++)
+            {
+                int x = 10 + col * 24;
+                int h = rng.Next(19, 26);
+                Color32 box = (bay + col) % 3 == 0 ? WoodDark : Wood;
+                c.Rect(x, y + 5, 20, h, box);
+                c.Rect(x, y + 5 + h - 2, 20, 2, WoodLight);
+                c.Rect(x + 9, y + 5, 3, h, WoodLight);
+                c.Rect(x + 2, y + 9, 5, 4, GreyLight);
+                c.Rect(x + 19, y + 5, 1, h, WoodDark);
+            }
+        }
+        c.Rect(2, 2, 5, 220, Steel);
+        c.Rect(57, 2, 5, 220, Grey);
+        c.Rect(2, 2, 60, 5, Grey);
+        c.Rect(2, 217, 60, 5, Steel);
+        c.Rect(3, 221, 58, 1, SteelLight);
+        for (int y = 10; y < 220; y += 17)
+        { c.Set(4, y, Ink); c.Set(59, y, Ink); }
+        return c;
+    }
+
+    static Canvas ServerRack()
+    {
+        var c = new Canvas(64, 192);
+        c.Rect(0, 0, 64, 192, Ink);
+        c.Rect(3, 3, 58, 186, GreyDark);
+        c.Rect(7, 9, 50, 174, Wall);
+        for (int y = 12; y <= 164; y += 19)
+        {
+            c.Rect(9, y, 46, 15, Denim);
+            c.Rect(9, y + 14, 46, 1, Steel);
+            for (int x = 13; x < 37; x += 4)
+                c.Rect(x, y + 4, 2, 7, Ink);
+            c.Rect(43, y + 5, 3, 3, new Color32(65, 175, 190, 255));
+            c.Set(44, y + 6, CyanLight);
+            c.Rect(49, y + 5, 2, 2, new Color32(80, 145, 100, 255));
+        }
+        c.Rect(3, 3, 4, 186, Steel);
+        c.Rect(57, 3, 4, 186, Grey);
+        c.Rect(3, 183, 58, 6, Steel);
+        c.Rect(4, 188, 56, 1, SteelLight);
+        c.Rect(3, 3, 58, 6, Grey);
+        return c;
+    }
+
+    static Canvas LoadingPlatform()
+    {
+        var c = new Canvas(384, 32);
+        c.Rect(0, 0, 384, 32, Ink);
+        c.Rect(2, 2, 380, 28, GreyDark);
+        for (int x = 8; x < 376; x += 16)
+        {
+            c.Rect(x, 4, 12, 20, Grey);
+            c.Rect(x, 4, 1, 20, Steel);
+        }
+        c.Rect(3, 24, 378, 5, Hazard);
+        for (int x = 3; x < 381; x++)
+            for (int y = 24; y < 29; y++)
+                if (((x + y) / 6) % 2 == 0) c.Set(x, y, Ink);
+        c.Rect(2, 2, 3, 28, Steel);
+        c.Rect(379, 2, 3, 28, Steel);
+        return c;
+    }
+
+    static Canvas SecurityBarrier()
+    {
+        var c = new Canvas(256, 32);
+        c.Rect(0, 0, 256, 32, Ink);
+        c.Rect(3, 3, 250, 26, GreyDark);
+        c.Rect(5, 8, 246, 16, Hazard);
+        for (int y = 8; y < 24; y++)
+            for (int x = 5; x < 251; x++)
+                if (((x + y) / 8) % 2 == 0) c.Set(x, y, Ink);
+        c.Rect(3, 27, 250, 2, Steel);
+        c.Rect(3, 3, 5, 26, Grey);
+        c.Rect(248, 3, 5, 26, Grey);
+        return c;
+    }
+
+    static Canvas FloorHazard()
+    {
+        var c = new Canvas(16, 16);
+        Color32 yellow = new Color32(150, 125, 52, 255);
+        Color32 dark = new Color32(35, 39, 46, 255);
+        for (int y = 0; y < 16; y++)
+            for (int x = 0; x < 16; x++)
+                c.Set(x, y, ((x + y) / 4) % 2 == 0 ? yellow : dark);
+        return c;
+    }
+
+    static Canvas WoodenPallet()
+    {
+        var c = new Canvas(48, 48);
+        c.Rect(2, 3, 44, 42, new Color32(0, 0, 0, 85));
+        foreach (int y in new[] { 4, 21, 38 }) c.Rect(3, y, 42, 6, WoodDark);
+        for (int x = 4; x <= 39; x += 7)
+        {
+            c.Rect(x, 3, 5, 42, Wood);
+            c.Rect(x, 44, 5, 1, WoodLight);
+            c.Rect(x, 3, 1, 42, WoodLight);
+            c.Rect(x + 4, 3, 1, 42, WoodDark);
+            foreach (int y in new[] { 7, 24, 41 }) c.Set(x + 2, y, Ink);
+        }
+        return c;
+    }
+
+    static Canvas ZoneFloor(int zone)
+    {
+        var c = new Canvas(64, 64);
+        Color32[] bases = { new Color32(49, 54, 65, 255), new Color32(36, 51, 61, 255),
+            new Color32(56, 53, 49, 255), new Color32(47, 47, 63, 255) };
+        Color32 baseColor = bases[zone];
+        Color32 seam = Color32.Lerp(baseColor, Ink, 0.35f);
+        c.Rect(0, 0, 64, 64, baseColor);
+        var rng = new System.Random(100 + zone);
+        for (int i = 0; i < 140; i++)
+        {
+            int x = rng.Next(1, 63), y = rng.Next(1, 63);
+            c.Set(x, y, Color32.Lerp(baseColor, i % 2 == 0 ? Grey : Ink, 0.10f));
+        }
+        c.Rect(0, 0, 64, 1, seam);
+        c.Rect(0, 32, 64, 1, seam);
+        c.Rect(0, 0, 1, 64, seam);
+        c.Rect(32, 0, 1, 64, seam);
+        return c;
+    }
+
+    static Canvas Vent()
+    {
+        var c = new Canvas(64, 32);
+        c.Rect(0, 0, 64, 32, Ink);
+        c.Rect(2, 2, 60, 28, GreyDark);
+        for (int y = 5; y < 28; y += 4)
+        { c.Rect(5, y, 54, 2, WallMortar); c.Rect(5, y + 2, 54, 1, Grey); }
+        foreach (int x in new[] { 3, 60 })
+            foreach (int y in new[] { 3, 28 }) c.Set(x, y, Steel);
+        return c;
+    }
+
+    static Canvas ConsoleUnit()
+    {
+        var c = new Canvas(96, 48);
+        c.Rect(0, 0, 96, 48, Ink);
+        c.Rect(2, 2, 92, 44, GreyDark);
+        c.Rect(4, 6, 88, 36, Grey);
+        for (int x = 8; x <= 64; x += 28)
+        {
+            c.Rect(x, 22, 24, 17, Ink);
+            c.Rect(x + 2, 24, 20, 13, new Color32(32, 83, 96, 255));
+            c.Rect(x + 5, 32, 14, 1, Cyan);
+            c.Rect(x + 5, 28, 8, 1, Steel);
+            c.Rect(x, 9, 24, 8, Wall);
+            for (int k = 0; k < 5; k++) c.Rect(x + 2 + k * 4, 11, 2, 3, GreyLight);
+        }
+        c.Rect(3, 44, 90, 2, Steel);
+        return c;
+    }
+
+    static Canvas ServicePad()
+    {
+        var c = new Canvas(192, 192);
+        Color32 line = new Color32(113, 103, 67, 255);
+        for (int i = 4; i < 188; i += 16)
+        {
+            c.Rect(i, 4, 8, 2, line); c.Rect(i, 186, 8, 2, line);
+            c.Rect(4, i, 2, 8, line); c.Rect(186, i, 2, 8, line);
+        }
+        for (int y = 0; y < 192; y++)
+            for (int x = 0; x < 192; x++)
+            {
+                float dx = x - 95.5f, dy = y - 95.5f;
+                float d = dx * dx + dy * dy;
+                if (d >= 48 * 48 && d <= 50 * 50) c.Set(x, y, line);
+            }
+        c.Rect(75, 95, 42, 2, line); c.Rect(95, 75, 2, 42, line);
+        return c;
+    }
+
+    // Warehouse work areas and wear: all artwork generated at build time.
+    static Canvas Workbench()
+    {
+        var c = new Canvas(96, 48);
+        c.Rect(0, 0, 96, 48, Ink);
+        c.Rect(2, 2, 92, 44, GreyDark);
+        c.Rect(4, 8, 88, 36, WoodDark);
+        c.Rect(5, 10, 86, 32, Wood);
+        c.Rect(5, 40, 86, 2, WoodLight);
+        // Parts tray, wrench, screwdriver and job sheet.
+        c.Rect(9, 15, 23, 19, Ink); c.Rect(11, 17, 19, 15, Grey);
+        for (int x = 13; x < 29; x += 5) c.Rect(x, 21, 3, 5, SteelLight);
+        c.Rect(40, 22, 19, 3, Steel); c.Rect(38, 19, 5, 9, SteelLight);
+        c.Rect(47, 13, 17, 2, Steel); c.Rect(61, 12, 8, 4, OrangeDark);
+        c.Rect(73, 23, 13, 14, GreyLight);
+        for (int y = 26; y < 35; y += 3) c.Rect(75, y, 8, 1, GreyDark);
+        c.Rect(5, 4, 86, 3, Steel);
+        return c;
+    }
+
+    static Canvas ToolCabinet()
+    {
+        var c = new Canvas(48, 48);
+        c.Rect(0, 0, 48, 48, Ink); c.Rect(2, 2, 44, 44, GreyDark);
+        c.Rect(4, 5, 40, 39, new Color32(100, 49, 43, 255));
+        for (int y = 7; y < 41; y += 8)
+        {
+            c.Rect(5, y, 38, 6, BarrelRed); c.Rect(18, y + 3, 12, 2, Steel);
+        }
+        c.Rect(4, 43, 40, 2, Steel); return c;
+    }
+
+    static Canvas Paperwork()
+    {
+        var c = new Canvas(32, 32);
+        c.Rect(5, 4, 17, 23, new Color32(130, 133, 135, 255));
+        c.Rect(7, 6, 17, 23, new Color32(169, 173, 171, 255));
+        for (int y = 10; y < 25; y += 4) c.Rect(10, y, 11, 1, GreyDark);
+        c.Rect(10, 26, 7, 1, Navy); return c;
+    }
+
+    static Canvas CableRun()
+    {
+        var c = new Canvas(32, 32);
+        c.Rect(11, 0, 10, 32, new Color32(18, 23, 30, 170));
+        c.Rect(12, 0, 2, 32, GreyDark); c.Rect(16, 0, 2, 32, Denim);
+        c.Rect(19, 0, 1, 32, Steel);
+        c.Rect(10, 3, 12, 2, Grey); c.Rect(10, 19, 12, 2, Grey);
+        return c;
+    }
+
+    static Canvas TireMarks()
+    {
+        var c = new Canvas(64, 128);
+        var rng = new System.Random(44);
+        for (int y = 0; y < 128; y += 5)
+            foreach (int x in new[] { 7, 48 })
+            {
+                byte a = (byte)rng.Next(20, 65);
+                c.Rect(x, y, 9, 3, new Color32(12, 13, 17, a));
+                c.Rect(x + 2, y + 3, 5, 1, new Color32(12, 13, 17, a));
+            }
+        return c;
+    }
+
+    static Canvas ParkingOutline()
+    {
+        var c = new Canvas(96, 96);
+        var paint = new Color32(140, 122, 71, 190);
+        c.Rect(2, 2, 2, 92, paint); c.Rect(92, 2, 2, 92, paint);
+        c.Rect(2, 92, 92, 2, paint);
+        return c;
+    }
+
+    static Canvas FloorArrow()
+    {
+        var c = new Canvas(32, 48);
+        var paint = new Color32(151, 145, 113, 190);
+        c.Rect(13, 4, 6, 26, paint);
+        for (int y = 24; y < 43; y++)
+        {
+            int w = 43 - y; c.Rect(16 - w / 2, y, w, 1, paint);
+        }
+        return c;
+    }
+
+    static Canvas Spill()
+    {
+        var c = new Canvas(48, 48);
+        var stain = new Color32(19, 22, 24, 72);
+        c.Ellipse(22, 22, 13, 8, stain); c.Ellipse(32, 27, 8, 6, stain);
+        c.Ellipse(13, 17, 5, 4, stain); c.Ellipse(36, 12, 3, 2, stain);
+        return c;
+    }
+
+    static Canvas FloorLabel()
+    {
+        var c = new Canvas(48, 16);
+        var paint = new Color32(151, 145, 113, 170);
+        // Painted loading-bay identifier 01.
+        c.Rect(8, 2, 3, 12, paint); c.Rect(19, 2, 3, 12, paint);
+        c.Rect(8, 2, 14, 3, paint); c.Rect(8, 11, 14, 3, paint);
+        c.Rect(32, 2, 3, 12, paint); c.Rect(28, 11, 7, 3, paint);
+        c.Rect(28, 2, 11, 2, paint); return c;
+    }
+
+        // ---------- Ground location labels ----------
+
+    static Canvas GroundLabel(string text, int width, Color32 paint)
+    {
+        int height = 20;
+        var c = new Canvas(width, height);
+
+        // Transparent decal base with subtle painted frame corners.
+        Color32 frame = new Color32(
+            (byte)Mathf.Clamp(paint.r - 30, 0, 255),
+            (byte)Mathf.Clamp(paint.g - 30, 0, 255),
+            (byte)Mathf.Clamp(paint.b - 30, 0, 255),
+            140
+        );
+
+        // Corner brackets
+        c.Rect(2, 2, 10, 2, frame);
+        c.Rect(2, 2, 2, 6, frame);
+
+        c.Rect(width - 12, 2, 10, 2, frame);
+        c.Rect(width - 4, 2, 2, 6, frame);
+
+        c.Rect(2, height - 4, 10, 2, frame);
+        c.Rect(2, height - 8, 2, 6, frame);
+
+        c.Rect(width - 12, height - 4, 10, 2, frame);
+        c.Rect(width - 4, height - 8, 2, 6, frame);
+
+        // Subtle worn strip behind text
+        Color32 haze = new Color32(paint.r, paint.g, paint.b, 28);
+        c.Rect(8, 5, width - 16, 10, haze);
+
+        // Stencil text
+        int textWidth = MeasureLabelText(text);
+        int startX = Mathf.Max(4, (width - textWidth) / 2);
+        DrawLabelText(c, text, startX, 6, paint);
+
+        // Add a bit of "wear" so it feels painted on the floor.
+        AddPaintWear(c, text, startX, 6);
+
+        return c;
+    }
+
+    static void AddPaintWear(Canvas c, string text, int startX, int startY)
+    {
+        // Deterministic wear pattern.
+        int seed = text.Length * 31;
+        for (int i = 0; i < 24; i++)
+        {
+            int x = startX + (seed + i * 7) % Mathf.Max(1, c.W - startX - 6);
+            int y = startY + 1 + ((seed + i * 11) % 6);
+
+            Color32 current = c.Get(x, y);
+            if (current.a > 80)
+                c.Set(x, y, new Color32(current.r, current.g, current.b, (byte)Mathf.Max(0, current.a - 70)));
+        }
+    }
+
+    static int MeasureLabelText(string text)
+    {
+        int width = 0;
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (text[i] == ' ')
+                width += 4;
+            else
+                width += 6; // 5 px glyph + 1 px spacing
+        }
+        return Mathf.Max(0, width - 1);
+    }
+
+    static void DrawLabelText(Canvas c, string text, int x, int y, Color32 color)
+    {
+        int cursor = x;
+        foreach (char raw in text)
+        {
+            char ch = char.ToUpperInvariant(raw);
+            if (ch == ' ')
+            {
+                cursor += 4;
+                continue;
+            }
+
+            if (Glyph5x7.TryGetValue(ch, out string[] rows))
+            {
+                for (int r = 0; r < rows.Length; r++)
+                {
+                    int py = y + (rows.Length - 1 - r);
+                    string row = rows[r];
+                    for (int px = 0; px < row.Length; px++)
+                    {
+                        if (row[px] == '1')
+                            c.Set(cursor + px, py, color);
+                    }
+                }
+            }
+
+            cursor += 6;
+        }
+    }
+
+    static readonly Dictionary<char, string[]> Glyph5x7 = new Dictionary<char, string[]>
+    {
+        ['A'] = new[] { "01110","10001","10001","11111","10001","10001","10001" },
+        ['B'] = new[] { "11110","10001","10001","11110","10001","10001","11110" },
+        ['C'] = new[] { "01111","10000","10000","10000","10000","10000","01111" },
+        ['D'] = new[] { "11110","10001","10001","10001","10001","10001","11110" },
+        ['E'] = new[] { "11111","10000","10000","11110","10000","10000","11111" },
+        ['G'] = new[] { "01111","10000","10000","10111","10001","10001","01110" },
+        ['I'] = new[] { "11111","00100","00100","00100","00100","00100","11111" },
+        ['L'] = new[] { "10000","10000","10000","10000","10000","10000","11111" },
+        ['M'] = new[] { "10001","11011","10101","10101","10001","10001","10001" },
+        ['N'] = new[] { "10001","11001","10101","10011","10001","10001","10001" },
+        ['O'] = new[] { "01110","10001","10001","10001","10001","10001","01110" },
+        ['R'] = new[] { "11110","10001","10001","11110","10100","10010","10001" },
+        ['S'] = new[] { "01111","10000","10000","01110","00001","00001","11110" },
+        ['T'] = new[] { "11111","00100","00100","00100","00100","00100","00100" },
+        ['U'] = new[] { "10001","10001","10001","10001","10001","10001","01110" },
+        ['V'] = new[] { "10001","10001","10001","10001","10001","01010","00100" },
+        ['Y'] = new[] { "10001","10001","01010","00100","00100","00100","00100" },
+    };
+    
     static Canvas FloorTile()
     {
         var c = new Canvas(16, 16);
@@ -788,7 +1265,8 @@ public static class PixelArt
         var settings = new TextureImporterSettings();
         importer.ReadTextureSettings(settings);
         settings.spriteAlignment = (int)SpriteAlignment.Center;
-        settings.spriteMeshType = tiled || border > 0 ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
+        settings.spriteMeshType = tiled || border > 0 || name == "pallet" || name == "service_pad"
+            ? SpriteMeshType.FullRect : SpriteMeshType.Tight;
         settings.spriteBorder = new Vector4(border, border, border, border);
         importer.SetTextureSettings(settings);
         importer.SaveAndReimport();

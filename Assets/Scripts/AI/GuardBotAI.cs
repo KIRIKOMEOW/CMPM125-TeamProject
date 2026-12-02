@@ -23,6 +23,7 @@ public class GuardBotAI : EnemyBase
 
     [Header("Shooting")]
     [SerializeField] private GameObject projectilePrefab;
+    public GameObject ProjectilePrefab => projectilePrefab;
     [SerializeField] private Transform firePoint;
     [SerializeField] private float fireOffset = 0.45f;
     [SerializeField] private float attackInterval = 1.2f;

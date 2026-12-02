@@ -43,7 +43,7 @@ public class CharacterVisual : MonoBehaviour
         if (moving)
             offset.y = Mathf.Sin(bobPhase) > 0f ? Pixel : 0f;
 
-        bool windingUp = brute != null && brute.CurrentStateName == "WindUp";
+        bool windingUp = brute != null && brute.CurrentStateName.EndsWith("WindUp");
         if (windingUp)
             offset.x = (Mathf.FloorToInt(Time.time * 30f) % 2 == 0 ? 1f : -1f) * Pixel;
 

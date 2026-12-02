@@ -104,8 +104,8 @@ GameObject:
   - component: {fileID: 3315059921792720297}
   - component: {fileID: 8687351767607797809}
   - component: {fileID: 1589868735308150222}
-  - component: {fileID: 8242664619340067793}
   - component: {fileID: 3043559195702591674}
+  - component: {fileID: 3643674136061948076}
   m_Layer: 7
   m_Name: Rusher
   m_TagString: Untagged
@@ -198,8 +198,26 @@ MonoBehaviour:
   target: {fileID: 0}
   contactDamage: 10
   contactKnockback: 3
---- !u!58 &8242664619340067793
-CircleCollider2D:
+--- !u!114 &3043559195702591674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5646631671188978645}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0bf4874d27cb324eb23f92fa12d1f77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CharacterVisual
+  body: {fileID: 7185481111158958485}
+  bodySprite: {fileID: 7382757743176717164}
+  flipFromVelocity: 1
+  bobRate: 10
+  rootedTint: {r: 0.55, g: 0.75, b: 1, a: 1}
+  windupTint: {r: 1, g: 0.55, b: 0.45, a: 1}
+--- !u!70 &3643674136061948076
+CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -232,26 +250,9 @@ CircleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: -0.16}
-  m_Radius: 0.32
---- !u!114 &3043559195702591674
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5646631671188978645}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0bf4874d27cb324eb23f92fa12d1f77, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CharacterVisual
-  body: {fileID: 7185481111158958485}
-  bodySprite: {fileID: 7382757743176717164}
-  flipFromVelocity: 1
-  bobRate: 10
-  rootedTint: {r: 0.55, g: 0.75, b: 1, a: 1}
-  windupTint: {r: 1, g: 0.55, b: 0.45, a: 1}
+  m_Offset: {x: 0, y: -0.09}
+  m_Size: {x: 0.5, y: 0.79}
+  m_Direction: 0
 --- !u!1 &7253996981791868909
 GameObject:
   m_ObjectHideFlags: 0

@@ -16,6 +16,9 @@ public class WaveSpawner : MonoBehaviour
     [SerializeField] private PlayerController player;
     [SerializeField] private float minimumSpawnDistance = 8f;
 
+    [Header("Boss Spawn")]
+    [SerializeField] private Vector2 bossSpawnPosition = new Vector2(11.48f, -8.49f);
+
     [Header("Bursts")]
     [SerializeField] private float spawnInterval = 1.5f;
     [SerializeField] private int enemiesPerBurst = 3;
@@ -29,10 +32,12 @@ public class WaveSpawner : MonoBehaviour
     private int unplannedBudget;
     private int waveVersion;
     private bool planReady;
+    private bool bossPending;
+    private BruteAI bossInstance;
 
     public int CurrentWave { get; private set; }
     public int WaveBudget { get; private set; }
-    public int PendingEnemies => planReady ? spawnPlan.Count - nextSpawn : unplannedBudget;
+    public int PendingEnemies => (planReady ? spawnPlan.Count - nextSpawn : unplannedBudget) + (bossPending ? 1 : 0);
     public int ActiveEnemies => liveEnemies.Count;
     public int RemainingEnemies => PendingEnemies + ActiveEnemies;
     public float ElapsedTime { get; private set; }
@@ -70,6 +75,12 @@ public class WaveSpawner : MonoBehaviour
         ClearWave();
         CurrentWave = wave;
         WaveBudget = 4 + 3 * wave;
+        bossPending = wave == GameManager.TotalWaves && brutePrefab is BruteAI;
+        if (bossPending && GameManager.Instance != null && GameManager.Instance.BossTestMode)
+        {
+            WaveBudget = 0;
+            planReady = true;
+        }
         unplannedBudget = WaveBudget;
         if (GameManager.Instance != null && GameManager.Instance.Player != null)
             player = GameManager.Instance.Player;
@@ -88,6 +99,7 @@ public class WaveSpawner : MonoBehaviour
             {
                 if (TryBuildPlan())
                     SpawnBurst(version);
+                TrySpawnBoss();
                 TryCompleteWave();
             }
 
@@ -170,6 +182,27 @@ public class WaveSpawner : MonoBehaviour
         }
     }
 
+    private void TrySpawnBoss()
+    {
+        if (!bossPending || !planReady || nextSpawn < spawnPlan.Count ||
+            liveEnemies.Count != 0 || PoolManager.Instance == null) return;
+
+        GameObject instance = PoolManager.Instance.Get(brutePrefab.gameObject, bossSpawnPosition, Quaternion.identity);
+        if (instance == null) return;
+        BruteAI boss = instance.GetComponent<BruteAI>();
+        if (boss == null)
+        {
+            PoolManager.Instance.Return(instance);
+            return;
+        }
+        boss.Initialize(CurrentWave, player);
+        boss.ActivateBoss((guardBotPrefab as GuardBotAI)?.ProjectilePrefab);
+        bossInstance = boss;
+        liveEnemies[boss] = boss.SpawnId;
+        bossPending = false;
+        PublishRemaining();
+    }
+
     private bool TryGetSpawnPosition(out Vector2 position)
     {
         position = Vector2.zero;
@@ -208,6 +241,11 @@ public class WaveSpawner : MonoBehaviour
             return;
 
         liveEnemies.Remove(enemy);
+        if (enemy == bossInstance)
+        {
+            bossInstance = null;
+            GameEvents.RaiseBarrelExploded(enemy.transform.position);
+        }
         PublishRemaining();
         TryCompleteWave();
     }
@@ -245,6 +283,9 @@ public class WaveSpawner : MonoBehaviour
         planReady = false;
         spawnPlan.Clear();
         liveEnemies.Clear();
+        if (bossInstance != null && bossInstance.gameObject.activeSelf) bossInstance.Despawn();
+        bossInstance = null;
+        bossPending = false;
         usedSpawnPoints.Clear();
         nextSpawn = 0;
         unplannedBudget = 0;
