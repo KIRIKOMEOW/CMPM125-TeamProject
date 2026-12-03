@@ -14,10 +14,28 @@ public class OptionsController : MonoBehaviour
     [SerializeField] private Color selectedColor = new Color(1f, 0.63f, 0.24f);
     [SerializeField] private Color unselectedColor = new Color(0.55f, 0.6f, 0.75f);
 
+    [SerializeField] private GameObject displayCaption;
+    [SerializeField] private Button displayButton;
+    [SerializeField] private Text displayValue;
+
     private bool syncing;
 
     private void Awake()
     {
+        bool showDisplay = DisplayModeController.ShowRow(Application.platform);
+        displayCaption.SetActive(showDisplay);
+        displayButton.gameObject.SetActive(showDisplay);
+        if (showDisplay)
+            displayButton.onClick.AddListener(() =>
+            {
+                AudioManager.Instance?.PlaySfx(SfxId.UIClick, 0f);
+                GetComponentInParent<DisplayModeController>().Toggle();
+            });
+        else
+        {
+            var window = (RectTransform)displayButton.transform.parent;
+            window.sizeDelta -= new Vector2(0f, 40f);
+        }
         if (volumeSlider != null)
             volumeSlider.onValueChanged.AddListener(OnVolumeChanged);
         if (feelToggle != null)
@@ -47,6 +65,12 @@ public class OptionsController : MonoBehaviour
             tutorialToggle.SetIsOnWithoutNotify(TutorialHints.Enabled);
         syncing = false;
         RefreshLanguageButtons();
+    }
+
+    private void Update()
+    {
+        if (displayButton.gameObject.activeSelf)
+            displayValue.text = Loc.Get(Screen.fullScreen ? "options.fullscreen" : "options.windowed");
     }
 
     private void SetLanguage(Language language)

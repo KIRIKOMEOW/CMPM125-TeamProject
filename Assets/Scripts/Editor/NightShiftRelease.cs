@@ -11,6 +11,8 @@ public static class NightShiftRelease
     {
         PlayerSettings.companyName = "Night Shift Team";
         PlayerSettings.productName = "Night Shift";
+        PlayerSettings.bundleVersion = "1.0.0";
+        PlayerSettings.resizableWindow = true;
         PlayerSettings.SplashScreen.show = false;
         PlayerSettings.SplashScreen.showUnityLogo = false;
         foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Art/AppIcons" }))

@@ -124,6 +124,9 @@ public static class Loc
         ["common.next"] = new[] { "NEXT >", "下一页 >" },
 
         ["options.title"] = new[] { "OPTIONS", "设置" },
+        ["options.display"] = new[] { "Display", "显示模式" },
+        ["options.fullscreen"] = new[] { "Fullscreen", "全屏" },
+        ["options.windowed"] = new[] { "Windowed", "窗口" },
         ["options.volume"] = new[] { "Master Volume", "主音量" },
         ["options.feel"] = new[] { "Game feel effects (F1)", "打击感特效 (F1)" },
         ["options.debug"] = new[] { "Debug overlay (F2)", "调试显示 (F2)" },
