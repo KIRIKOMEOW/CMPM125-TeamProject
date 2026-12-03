@@ -49,10 +49,14 @@ public static class Loc
         get
         {
             if (chineseFont == null)
+#if UNITY_WEBGL && !UNITY_EDITOR
+                chineseFont = Resources.Load<Font>("fusion-pixel-12px-monospaced-zh_hans");
+#else
                 chineseFont = UnityEngine.Font.CreateDynamicFontFromOSFont(new[] {
                     "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "PingFang SC",
                     "Noto Sans CJK SC", "Arial Unicode MS"
                 }, 16);
+#endif
             return chineseFont;
         }
     }
