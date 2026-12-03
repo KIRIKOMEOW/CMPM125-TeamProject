@@ -1,0 +1,70 @@
+{
+  "hud_heart": [
+    13,
+    13
+  ],
+  "hud_feather": [
+    13,
+    13
+  ],
+  "hud_recall": [
+    13,
+    13
+  ],
+  "hud_hover": [
+    13,
+    13
+  ],
+  "hud_coin": [
+    13,
+    13
+  ],
+  "hud_enemy": [
+    13,
+    13
+  ],
+  "hud_moon": [
+    13,
+    13
+  ],
+  "hud_sun": [
+    13,
+    13
+  ],
+  "hud_pip_done": [
+    14,
+    7
+  ],
+  "hud_pip_current": [
+    14,
+    7
+  ],
+  "hud_pip_todo": [
+    14,
+    7
+  ],
+  "hud_pip_boss": [
+    14,
+    7
+  ],
+  "hud_pip_boss_on": [
+    14,
+    7
+  ],
+  "hud_charge_on": [
+    8,
+    7
+  ],
+  "hud_charge_off": [
+    8,
+    7
+  ],
+  "hud_health_fill": [
+    2,
+    6
+  ],
+  "hud_recall_fill": [
+    2,
+    5
+  ]
+}

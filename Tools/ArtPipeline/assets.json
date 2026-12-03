@@ -1,0 +1,626 @@
+{
+  "style": "Pixel art game sprite for a top-down 2D action game. Camera is a 3/4 top-down view (looking down at about 45 degrees), so objects show their top face and front face. Crisp hard-edged pixels, 1-pixel dark outline in near-black indigo (#0B0A12) around the silhouette. Strictly limited palette: night navy blues, steel greys, warm orange and amber accents, muted browns; red only for enemies and danger. Light comes from the upper left. 3 to 5 flat shading steps per material, shadows shift toward blue-violet, highlights shift warm. No anti-aliasing, no gradients, no blur, no glow halo, no drop shadow, no text, no watermark, no frame. Single subject, centered, filling the canvas with a small margin, on a transparent background (or a flat pure magenta #FF00FF background if transparency is unavailable). The final sprite will be downscaled to {W}x{H} pixels, so keep shapes bold and readable at that size.",
+  "sheet": "Produce a transparent sprite audition sheet showing FOUR distinct variants of that SAME single subject in a strict unmarked 2 by 2 grid of equal cells. One whole isolated subject centered within each quadrant, keeping a generous transparent gutter along BOTH middle axes. Each variant uses the same scale, outfit, proportions, perspective and facing. Vary silhouette and material clusters a little. Match the simple readable proportions and chunky pixel clusters in the references. No captions or lettering. Full body including feet and head, or whole object, never cropped.",
+  "assets": [
+    {
+      "id": "kestrel_idle",
+      "canvas": [
+        48,
+        48
+      ],
+      "output": "Assets/Art/Sprites48/Characters/kestrel_idle.png",
+      "references": [
+        "Docs/ArtDirection/resolution_48px.png",
+        "Docs/ArtDirection/hero_feathers.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "fff6dc"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A young woman working as a night-shift warehouse security guard, side view facing right, standing. Dark navy-black hair in a high ponytail sweeping back, a small orange falcon feather tucked at the hair tie, a small grey radio earpiece on her ear. Slim navy blue security jacket with one horizontal light-grey reflective stripe across the chest and a tiny gold badge on the shoulder. An orange scarf wrapped around her neck with one end streaming behind her. A brown leather quiver on the back of her hip holding three orange feathers with dark brown bars. Dark navy trousers, tall black boots. Her front arm is extended, holding a metal flashlight with a warm white lens pointing right. Confident, agile silhouette.",
+      "selected": 1
+    },
+    {
+      "id": "kestrel_hover",
+      "canvas": [
+        48,
+        48
+      ],
+      "output": "Assets/Art/Sprites48/Characters/kestrel_hover.png",
+      "references": [
+        "Docs/ArtDirection/resolution_48px.png",
+        "Docs/ArtDirection/hero_feathers.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "reference_asset": "kestrel_idle",
+      "emissive": [
+        "fff6dc"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "The same security guard woman as the reference, mid-air in a hovering pose: arms flung out to both sides, legs tucked up, scarf and ponytail lifting upward, side view facing right. Same outfit, colors and proportions as the reference.",
+      "selected": 2
+    },
+    {
+      "id": "feather_flight",
+      "canvas": [
+        30,
+        10
+      ],
+      "output": "Assets/Art/Sprites48/Weapons/feather_flight.png",
+      "references": [
+        "Docs/ArtDirection/resolution_48px.png",
+        "Docs/ArtDirection/hero_feathers.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "*"
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "subject": "A single throwing blade shaped like a falcon tail feather, lying horizontally and pointing right. Rufous orange vane with dark brown diagonal bars, a pale cream quill along the middle, the front edge and the tip are honed polished steel, a few soft split barbs at the back end. Sharp, elegant, readable as both a feather and a blade.",
+      "selected": 4
+    },
+    {
+      "id": "feather_planted",
+      "canvas": [
+        14,
+        22
+      ],
+      "output": "Assets/Art/Sprites48/Weapons/feather_planted.png",
+      "references": [
+        "Docs/ArtDirection/resolution_48px.png",
+        "Docs/ArtDirection/hero_feathers.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "reference_asset": "feather_flight",
+      "emissive": [
+        "e6e9ee"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "The same feather blade as the reference, stuck point-down into a concrete floor, standing almost vertical with a slight tilt, a tiny bright steel glint at the buried tip, soft barbs at the top.",
+      "selected": 4
+    },
+    {
+      "id": "rusher",
+      "canvas": [
+        48,
+        48
+      ],
+      "output": "Assets/Art/Sprites48/Enemies/rusher.png",
+      "references": [
+        "Docs/ArtDirection/characters.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "ec3b4c",
+        "ff8f80"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A hooded intruder in a dark grey hoodie, hunched forward in a running pose, side view facing right. Glowing red goggles, a red cloth mask over the lower face, holding a red crowbar raised. Lean and fast-looking. Mostly dark so that in darkness only the red goggles read.",
+      "selected": 3,
+      "emission_boxes": [
+        [
+          20,
+          12,
+          39,
+          25
+        ]
+      ]
+    },
+    {
+      "id": "guardbot",
+      "canvas": [
+        48,
+        48
+      ],
+      "output": "Assets/Art/Sprites48/Enemies/guardbot.png",
+      "references": [
+        "Docs/ArtDirection/characters.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "ec3b4c",
+        "ff8f80"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A small white security patrol robot on short tank treads, side view facing right. Rounded dome head with a dark visor band and one glowing red scanner eye, a short antenna with a red tip. Boxy white plastic body with a yellow and black hazard stripe band, a cracked chest panel showing red wires, a short taser arm pointing right. It used to be a friendly warehouse robot and has been hacked.",
+      "selected": 1,
+      "emission_boxes": [
+        [
+          15,
+          3,
+          37,
+          26
+        ]
+      ]
+    },
+    {
+      "id": "brute",
+      "canvas": [
+        72,
+        72
+      ],
+      "output": "Assets/Art/Sprites48/Enemies/brute.png",
+      "references": [
+        "Docs/ArtDirection/characters.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "ec3b4c",
+        "ff8f80"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A huge hunched brute seen from the front. Heavy brown leather work coat, a steel welding mask with one narrow glowing red slit, massive rounded steel shoulder pads that sit higher than the head, thick arms hanging down with big dark gloved fists, short legs with steel knee pads, heavy boots. A red armband on one arm. Intimidating, wide silhouette.",
+      "selected": 1,
+      "emission_boxes": [
+        [
+          19,
+          10,
+          48,
+          19
+        ]
+      ]
+    },
+    {
+      "id": "overseer_p1",
+      "canvas": [
+        120,
+        120
+      ],
+      "output": "Assets/Art/Sprites48/Enemies/overseer_p1.png",
+      "references": [
+        "Docs/ArtDirection/characters.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "ec3b4c",
+        "ff8f80",
+        "fff6dc",
+        "ffd97a",
+        "f7ad45"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A large four-legged armored security mech seen from the front. Wide steel grey chassis with a lighter top face, panel lines and vent grilles, a yellow and black hazard stripe band along the lower edge. Two large round searchlights mounted on the shoulders glowing warm yellow-white. One big round glowing red lens eye in the center of the chassis. A small red beacon light on top. Two cannon arms hanging on the sides with glowing red muzzles. Four hydraulic legs, two visible in front with pistons and wide feet.",
+      "selected": 1
+    },
+    {
+      "id": "overseer_p2",
+      "canvas": [
+        120,
+        120
+      ],
+      "output": "Assets/Art/Sprites48/Enemies/overseer_p2.png",
+      "references": [
+        "Docs/ArtDirection/characters.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "reference_asset": "overseer_p1",
+      "emissive": [
+        "ec3b4c",
+        "ff8f80",
+        "fff6dc",
+        "ffd97a",
+        "f7ad45"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "The same mech as the reference, damaged: one searchlight flickering dim, dents, scorch marks and a few loose panels, everything else identical.",
+      "selected": 1
+    },
+    {
+      "id": "overseer_p3",
+      "canvas": [
+        120,
+        120
+      ],
+      "output": "Assets/Art/Sprites48/Enemies/overseer_p3.png",
+      "references": [
+        "Docs/ArtDirection/characters.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "reference_asset": "overseer_p1",
+      "emissive": [
+        "ec3b4c",
+        "ff8f80",
+        "ffd97a"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "The same mech as the reference, heavily damaged: both searchlights shattered and dark, armor plates cracked open with glowing red cracks, an exposed glowing red core beside the eye, sparks. Same silhouette and proportions as the reference.",
+      "selected": 2
+    },
+    {
+      "id": "bolt",
+      "canvas": [
+        13,
+        13
+      ],
+      "output": "Assets/Art/Sprites48/Weapons/bolt.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "*"
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "subject": "A small round enemy energy bolt: pinkish white hot core, bright red ring, thin dark crimson outline. Simple and readable at 13 pixels.",
+      "selected": 1
+    },
+    {
+      "id": "coin",
+      "canvas": [
+        15,
+        15
+      ],
+      "output": "Assets/Art/Sprites48/Pickups/coin.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "fff6dc"
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "subject": "A small gold coin with a warm amber edge and a bright highlight, a simple feather emblem stamped in the middle, slightly tilted toward the camera.",
+      "selected": 1
+    },
+    {
+      "id": "medkit",
+      "canvas": [
+        21,
+        21
+      ],
+      "output": "Assets/Art/Sprites48/Pickups/medkit.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "4fd08a"
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "subject": "A small white first-aid case with a grey handle on top and a bright green cross on the front, 3/4 top-down view.",
+      "selected": 2
+    },
+    {
+      "id": "crate",
+      "canvas": [
+        48,
+        54
+      ],
+      "output": "Assets/Art/Sprites48/Props/crate.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A wooden shipping crate in 3/4 top-down view: light top face made of planks, front face with horizontal planks and one diagonal brace, darker right side edge, a small paper shipping label on the front.",
+      "selected": 1
+    },
+    {
+      "id": "barrel",
+      "canvas": [
+        36,
+        48
+      ],
+      "output": "Assets/Art/Sprites48/Props/barrel.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A red explosive oil drum in 3/4 top-down view showing the round lid on top, two dark horizontal ribs, a yellow hazard label with a black flame symbol on the front, a light highlight strip on the left side.",
+      "selected": 2
+    },
+    {
+      "id": "pallet_rack",
+      "canvas": [
+        108,
+        147
+      ],
+      "output": "Assets/Art/Sprites48/Props/pallet_rack.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A warehouse pallet rack in 3/4 top-down view: blue steel uprights at both ends, three levels with bright orange steel beams, each level holding cardboard boxes of varied sizes with tape and small white labels, more boxes visible on the top.",
+      "selected": 2
+    },
+    {
+      "id": "server_rack",
+      "canvas": [
+        54,
+        126
+      ],
+      "output": "Assets/Art/Sprites48/Props/server_rack.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "7cc8d4",
+        "4fd08a",
+        "f7ad45"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A tall black server cabinet in 3/4 top-down view, ventilated top face, front door with rows of server units, each with tiny cyan, green and amber LED dots, a small grey handle on the right.",
+      "selected": 2
+    },
+    {
+      "id": "console",
+      "canvas": [
+        144,
+        72
+      ],
+      "output": "Assets/Art/Sprites48/Props/console.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "7cc8d4",
+        "d8fbff"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A security monitoring desk in 3/4 top-down view: dark grey metal desk with three small glowing cyan monitors and a keyboard panel.",
+      "selected": 1
+    },
+    {
+      "id": "workbench",
+      "canvas": [
+        144,
+        72
+      ],
+      "output": "Assets/Art/Sprites48/Props/workbench.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A repair workbench in 3/4 top-down view: brown wooden top with scattered tools, a small vise, a few screws, steel legs.",
+      "selected": 1
+    },
+    {
+      "id": "tool_cabinet",
+      "canvas": [
+        72,
+        72
+      ],
+      "output": "Assets/Art/Sprites48/Props/tool_cabinet.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A red rolling tool cabinet with several drawers and silver handles, 3/4 top-down view.",
+      "selected": 4
+    },
+    {
+      "id": "pillar",
+      "canvas": [
+        72,
+        72
+      ],
+      "output": "Assets/Art/Sprites48/Props/pillar.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A square steel structural column base in 3/4 top-down view, grey steel with a yellow and black hazard stripe wrap at the bottom and a bolted base plate.",
+      "selected": 2
+    },
+    {
+      "id": "security_barrier",
+      "canvas": [
+        384,
+        48
+      ],
+      "output": "Assets/Art/Sprites48/Props/security_barrier.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [
+        "ec3b4c"
+      ],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A long low security barrier in 3/4 top-down view: steel frame with a yellow and black striped arm, small red warning lights along the top.",
+      "selected": 1
+    },
+    {
+      "id": "loading_platform",
+      "canvas": [
+        576,
+        48
+      ],
+      "output": "Assets/Art/Sprites48/Props/loading_platform.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A long raised loading dock edge in 3/4 top-down view: concrete platform edge with a yellow and black hazard strip and rubber bumpers.",
+      "selected": 1
+    },
+    {
+      "id": "pallet",
+      "canvas": [
+        72,
+        72
+      ],
+      "output": "Assets/Art/Sprites48/Props/pallet.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "An empty wooden pallet in 3/4 top-down view, light planks with dark gaps.",
+      "selected": 1
+    },
+    {
+      "id": "vent",
+      "canvas": [
+        96,
+        48
+      ],
+      "output": "Assets/Art/Sprites48/Props/vent.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A rectangular floor-level wall vent grille in 3/4 view, dark steel slats, a slightly bent corner, where intruders crawl in.",
+      "selected": 2
+    },
+    {
+      "id": "cable_run",
+      "canvas": [
+        48,
+        48
+      ],
+      "output": "Assets/Art/Sprites48/Props/cable_run.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A short section of floor cable tray in top-down view, bundled black and blue cables inside a grey metal channel, seamless at the top and bottom edges.",
+      "selected": 2
+    },
+    {
+      "id": "traffic_cone",
+      "canvas": [
+        21,
+        27
+      ],
+      "output": "Assets/Art/Sprites48/Props/traffic_cone.png",
+      "references": [
+        "Docs/ArtDirection/props.png",
+        "Docs/ArtDirection/palette.png",
+        "Docs/ArtDirection/styleframe2_A_zh.png"
+      ],
+      "emissive": [],
+      "pivot": [
+        0.5,
+        0
+      ],
+      "subject": "A small orange traffic cone with two white reflective bands, 3/4 top-down view.",
+      "selected": 2
+    }
+  ]
+}

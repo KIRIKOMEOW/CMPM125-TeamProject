@@ -9,7 +9,7 @@ public class RusherAI : EnemyBase
 
     protected override void TickMovement()
     {
-        if (Target == null || Target.Health == null || Target.Health.IsDead)
+        if (Target == null || Target.Health == null || Target.Health.IsDead || Target.IsHovering)
         {
             Move(Vector2.zero);
             return;

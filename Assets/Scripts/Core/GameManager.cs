@@ -27,6 +27,7 @@ public class GameManager : MonoBehaviour
 #endif
 
     private bool waveIsClearing;
+    public bool IsWaveClearing => waveIsClearing;
     private int damageBatchDepth;
     private bool playerDeathPending;
 

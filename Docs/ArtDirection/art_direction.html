@@ -1,0 +1,295 @@
+<title>Night Shift 美术方向</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a working art bible for a two-person team
+   IDEA the page is the game's own night shift: ink background, the 32-colour palette, light as the accent
+   PICTURE the before/after style frame, full width, with a drag handle and HUD switches
+   COLOUR ink #0b0a12 ground, steel text, orange #ec7a2c lead, amber, cyan and alarm red as zone colours
+   TYPE Silkscreen (pixel) for labels and numbers + Noto Sans SC for reading
+   LAYOUT laptop: title row, full-width comparison, then two-column sections; phone: one column, comparison first */
+:root{color-scheme:dark;--bg:#0b0a12;--panel:#17151f;--line:#353548;--ink:#e6e9ee;--muted:#a0a8b8;--dim:#6e7690;--orange:#ec7a2c;--amber:#f7ad45;--cyan:#7cc8d4;--red:#ec3b4c;--green:#4fd08a;--moon:#d8fbff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:16px/1.65 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.tight{padding-top:0}
+.wrap{max-width:1240px;margin:0 auto}
+img{image-rendering:pixelated;display:block;width:100%;height:auto}
+.px{font-family:Silkscreen,ui-monospace,monospace;letter-spacing:.02em}
+h1{font:900 clamp(32px,4.4vw,52px)/1.08 "Noto Sans SC",sans-serif;letter-spacing:-.02em;margin:0}
+h1 .px{font-weight:700;color:var(--orange)}
+h2{font:700 clamp(22px,2.4vw,28px)/1.25 "Noto Sans SC",sans-serif;margin:0 0 14px}
+h3{font:700 17px/1.4 "Noto Sans SC",sans-serif;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}
+.muted{color:var(--muted)}
+.new{font:700 11px/1 Silkscreen,monospace;color:var(--bg);background:var(--amber);padding:3px 6px;vertical-align:4px;margin-left:8px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:end;margin-bottom:22px}
+.head p{margin:12px 0 0}
+.switches{display:grid;gap:8px;justify-items:end}
+.toggle{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.toggle span{font-size:13px;color:var(--dim);margin-right:4px}
+.toggle button{font:700 13px/1 "Noto Sans SC",sans-serif;color:var(--muted);background:var(--panel);border:1px solid var(--line);padding:12px 14px;min-height:44px;cursor:pointer}
+.toggle button[aria-pressed=true]{color:var(--bg);background:var(--amber);border-color:var(--amber)}
+.toggle button:focus-visible,.cmp input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.cmp{position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--line);overflow:hidden;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .after{clip-path:inset(0 0 0 var(--x,40%))}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,40%);width:2px;background:var(--amber);pointer-events:none;box-shadow:0 0 12px var(--amber)}
+.cmp .tag{position:absolute;top:10px;font:700 12px/1 Silkscreen,monospace;padding:6px 8px;background:rgba(11,10,18,.8);pointer-events:none}
+.cmp .tl{left:10px;color:var(--muted)}.cmp .tr{right:10px;color:var(--amber)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:14px;margin-top:10px}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.pillars div{background:var(--bg);padding:20px 18px}
+.pillars b{display:block;font:700 13px/1 Silkscreen,monospace;margin-bottom:10px}
+.pillars p{font-size:15px;color:var(--muted);margin:0}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+.notes{display:grid;gap:14px}
+.notes div{border-left:3px solid var(--line);padding-left:12px}
+.notes p{font-size:15px;color:var(--muted);margin:0}
+.sheet{border:1px solid var(--line);background:#17151f}
+.scroll{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;white-space:nowrap;width:9.5em}
+tr:last-child th,tr:last-child td{border-bottom:0}
+code,.hex{font:400 13px/1.4 Silkscreen,monospace;color:var(--amber)}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px}
+.zone{background:var(--panel);border:1px solid var(--line);padding:16px;position:relative;overflow:hidden}
+.zone::before{content:"";position:absolute;left:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--c);opacity:.22;filter:blur(18px)}
+.zone i{display:inline-block;width:14px;height:14px;background:var(--c);margin-right:8px;vertical-align:-2px;box-shadow:0 0 10px var(--c)}
+.zone h3{position:relative}.zone p{position:relative;font-size:14px;color:var(--muted);margin:6px 0 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;font-size:15px;color:var(--muted)}
+.steps li::before{content:counter(s);font:700 15px/1.6 Silkscreen,monospace;color:var(--orange)}
+.steps b{color:var(--ink);font-weight:700}
+.ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ab figure{margin:0;background:var(--panel);border:1px solid var(--line)}
+.ab .crop{aspect-ratio:2/1;overflow:hidden;position:relative}
+.ab .crop img{position:absolute;width:300%;left:0;top:0}
+.ab figcaption{padding:12px 14px;font-size:14px;color:var(--muted)}
+.ab figcaption b{color:var(--ink)}
+.ask{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--amber);padding:clamp(18px,3vw,32px)}
+.ask ol{margin:0;padding-left:1.4em;display:grid;gap:12px}
+.ask li{padding-left:4px}.ask li span{color:var(--muted);display:block;font-size:15px}
+.done{margin-top:18px;font-size:14px;color:var(--green)}
+.files{font-size:14px;color:var(--dim);margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:900px){.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.switches{justify-items:start}.pillars,.ab{grid-template-columns:minmax(0,1fr)}th{width:auto;white-space:normal}th,td{padding:8px 10px;display:block}th{border-bottom:0;padding-bottom:0}}
+</style>
+
+<section class="band">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1><span class="px">NIGHT SHIFT</span> 美术方向 v3 定稿</h1>
+        <p class="muted">已定：女主角 Kestrel、红隼羽刃、大招悬停、无框 HUD 用像素字、分辨率提高到 960×540。完整规格写在仓库的 Docs/ART_DIRECTION.md。</p>
+      </div>
+      <div class="switches">
+        <div class="toggle" role="group" aria-label="HUD 语言"><span>语言</span>
+          <button data-lang="zh" aria-pressed="true">中文</button><button data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+    </div>
+    <div class="cmp" id="cmp">
+      <img src="before_warehouse.png" alt="现在的游戏画面：灰蓝平面图，方框 HUD">
+      <img class="after" id="after" src="styleframe2_A_zh.png" alt="新方向 v2：女主角投出羽刃，3/4 俯视仓库，HUD 无方框">
+      <div class="bar"></div>
+      <span class="tag tl">现在 NOW</span><span class="tag tr">新方向 V2</span>
+      <input type="range" id="slide" min="0" max="100" value="40" aria-label="左右拖动对比新旧画面">
+    </div>
+    <div class="cap"><span>拖动画面对比。左：仓库测试包截图。右：同一场景的新风格示意帧，3 倍放大到 1920×1080。</span><span class="px">640x360 · PPU 32 · 32 COLOURS</span></div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap">
+    <h2>主角与羽刃<span class="new">V2</span></h2>
+    <div class="sheet"><img src="hero_feathers.png" alt="主角上一版和新版对比、大招悬停姿势，以及羽刃的飞行、任意角度、插地、HUD 图标和大招图标"></div>
+    <div class="zones" style="margin-top:16px">
+      <div class="zone" style="--c:var(--orange)"><h3><i></i>Kestrel 改成女性</h3><p>名字本来就是"红隼"，所以用红隼当母题：高马尾上别一根橙色隼羽，耳朵上挂对讲耳麦，腰后挎羽刃袋。保留藏青制服、反光条、橙围巾和手电。造型为原创设计，不使用其他游戏的角色外形。</p></div>
+      <div class="zone" style="--c:var(--amber)"><h3><i></i>羽刃</h3><p>花纹参考真实的红隼尾羽：棕橙色羽面带深色斜纹，羽轴是浅色，前缘和尖端是开了刃的钢。飞行时 20×7 像素，比原来 8px 的飞刃好认得多。</p></div>
+      <div class="zone" style="--c:var(--cyan)"><h3><i></i>插在地上会发光</h3><p>投出去的羽刃会插在地上，带一点自发光和小光圈，在暗处也能找到，方便规划收回的路线。HUD 上投出去的羽刃显示为暗色。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap split">
+    <div>
+      <h2>分辨率提高到 960×540<span class="new">V3</span></h2>
+      <div class="sheet"><img src="resolution_48px.png" alt="同一屏幕尺寸下 32px 和 48px 主角与羽刃的对比，右边是 48px 主角放大 6 倍"></div>
+    </div>
+    <div class="notes" style="padding-top:46px">
+      <div><h3>看到的范围不变</h3><p>PPU 从 32 改成 48。屏幕上能看到的世界仍然是 20×11.25 个单位，碰撞体、速度、射程都不用改，只是每个单位多了 1.5 倍像素。</p></div>
+      <div><h3>多出来的细节</h3><p>左边两个在屏幕上一样大。48px 能画出眼睛、耳麦、肩章、羽刃袋里的羽毛和羽刃的斜纹。</p></div>
+      <div><h3>代价</h3><p>每张图的像素是原来的 2.25 倍，生成后清理的工作量也更大。1440p 屏幕不是整数倍，要用 Stretch Fill 或者加黑边。</p></div>
+      <div><h3>预览图怎么用</h3><p>页面上的场景示意帧仍是 640×360 画的，配色、光照、构图照它；细节密度照这张 48px 主角。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap split">
+    <div>
+      <h2>大招 · 悬停<span class="new">新</span></h2>
+      <div class="sheet"><img src="ult_storyboard.png" alt="大招四格分镜：起跳、悬停无法选中、撒羽、收回并三次命中定身"></div>
+    </div>
+    <div class="notes" style="padding-top:46px">
+      <div><h3>流程（数值暂定）</h3><p>按 R 发动，需要先充满 6 格。起跳约 0.2 秒，在空中悬停约 1.5 秒，期间无法被选中：不受伤害，敌人和子弹都会穿过。悬停结束时朝准星方向撒出 7 根羽刃，扇形约 70°，落地后留在原地。</p></div>
+      <div><h3>和收回连起来</h3><p>撒出去的羽刃按 E 收回，回程穿过敌人照常造成伤害，也计入"三次命中定身"。这是大招最主要的收益。</p></div>
+      <div><h3>怎么让玩家看懂</h3><p>地上的影子缩小，表示离地；身体外缘一圈闪烁的橙色描边，表示无法选中；8 根羽毛在身边展开成一圈。</p></div>
+      <div><h3>名字</h3><p>"悬停"是暂定名，来自红隼会在空中悬停、再俯冲捕猎的习性。可以改。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap">
+    <h2>HUD：去掉方框，用 A 像素字<span class="new">已定</span></h2>
+    <p class="muted">顶部是血量、手中羽刃、夜晚进度、波次、时间、金币和剩余敌人；左下角是回收和大招两个技能栏位。ESC、F1、F2 这些调试键提示移到暂停菜单里。夜晚进度按实际晚数分段：流程现在是七晚，最后一晚是 Boss，示意帧里的 10 段是旧流程。</p>
+    <div class="ab">
+      <figure><div class="crop"><img id="cropA" src="styleframe2_A_zh.png" alt="A 像素字 HUD 左上角特写"></div><figcaption><b>已选 A 像素字。</b>中英文都用 Fusion Pixel 12px 简体中文版，英文和数字全大写，菜单标题放大 2 倍，打包进游戏并附授权文件。预览里的中文暂用宋体点阵代替。</figcaption></figure>
+      <figure><div class="crop"><img id="cropB" src="styleframe2_B_zh.png" alt="未采用的 B 方案 HUD 左上角特写" style="opacity:.55"></div><figcaption><b>未采用：B 现有字体</b>（Arial 和微软雅黑）。留在这里做对照。</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap pillars">
+    <div><b style="color:var(--amber)">DARK + LIGHT</b><h3>光是主角</h3><p>环境整体压到夜蓝，每个光源都有实体：灯具、屏幕、出口牌、门外月光。光池分档加抖动，保持像素感。</p></div>
+    <div><b style="color:var(--red)">EYES FIRST</b><h3>黑暗里先看到敌人</h3><p>所有敌人都带红色发光眼或指示灯；和主角有关的都是暖橙：围巾、羽刃、金币。冷暖对立就是敌我对立。</p></div>
+    <div><b style="color:var(--cyan)">3/4 VIEW</b><h3>物件有体积</h3><p>墙有约两格高的立面，箱子、货架、机柜都有顶面加正面，再加接触阴影。</p></div>
+    <div><b style="color:var(--orange)">32 LOCKED</b><h3>调色板锁死</h3><p>所有素材只能用这 32 色，不论手绘还是 AI 生成。光照、泛光、色调交给引擎叠加。</p></div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap split">
+    <div>
+      <h2>32 色调色板</h2>
+      <div class="sheet"><img src="palette.png" alt="Night Shift 32 色调色板，按墨色、钢灰、夜蓝、暖橙、木与肤、危险红、信号绿分组"></div>
+    </div>
+    <div class="notes" style="padding-top:46px">
+      <div><h3>每组的用途</h3><p>墨色做描边和最深的影；钢灰是混凝土、金属、塑料；夜蓝是制服、货架立柱、机房；暖橙只给主角相关和钠灯；危险红只给敌人和油桶；信号绿只给出口牌和血包。</p></div>
+      <div><h3>明暗规则</h3><p>光从左上来。每种材质用 3 到 5 阶，暗部往蓝紫偏，亮部往暖色偏。</p></div>
+      <div><h3>文件</h3><p><code>NightShift32.gpl</code> 可以直接导入 Aseprite，<code>NightShift32.hex</code> 给生图后处理脚本做颜色映射用。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap">
+    <h2>规格</h2>
+    <div class="scroll"><table>
+      <tr><th>内部分辨率</th><td>960×540，Pixel Perfect Camera 放大到 1080p（2 倍）或 4K（4 倍）；1440p 用 Stretch Fill</td></tr>
+      <tr><th>PPU 与网格</th><td>PPU 48，看到的世界范围不变，现有碰撞体不用改。地面格 48×48，可细分为 24×24</td></tr>
+      <tr><th>墙</th><td>顶面约 9px，立面约 88px。只有朝下的墙画立面，左右两侧的墙只画顶面</td></tr>
+      <tr><th>角色</th><td>主角和普通敌人用 48×48 画布，人物身高约 40px；Brute 72×72；Boss 120×120，按原尺寸绘制，不再缩放</td></tr>
+      <tr><th>羽刃</th><td>飞行 30×10（朝右绘制，引擎里按飞行方向旋转）；插地约 14×22；HUD 图标约 13×13</td></tr>
+      <tr><th>道具</th><td>木箱 48×54，油桶 36×48，金币 15×15，血包 21×21</td></tr>
+      <tr><th>描边</th><td>外轮廓 1px 墨色 <span class="hex">#0B0A12</span>；内部分界用该材质最暗的一阶，不用纯黑</td></tr>
+      <tr><th>发光部件</th><td>眼睛、LED、屏幕、灯具、飞行中的羽刃拆成单独的子精灵，用 Unlit 材质，不受光照影响，并进入泛光</td></tr>
+      <tr><th>禁止</th><td>非整数缩放、自动抗锯齿、半透明边缘、调色板以外的颜色、渐变填充</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap">
+    <h2>角色阵容</h2>
+    <div class="sheet"><img src="characters.png" alt="新角色阵容：Kestrel、Rusher、Guard Bot、Brute、Overseer 一阶段和三阶段，下方是现在的旧精灵对比"></div>
+    <div class="zones" style="margin-top:16px">
+      <div class="zone" style="--c:var(--red)"><h3><i></i>Rusher 突袭者</h3><p>灰色连帽衫，红色护目镜和面罩，手持红撬棍。在暗处只露出两点红光。</p></div>
+      <div class="zone" style="--c:var(--muted)"><h3><i></i>Guard Bot 警卫机器人</h3><p>仓库自己的白色巡逻机器人，被黑后面罩变红，胸口露出红色线路。</p></div>
+      <div class="zone" style="--c:#7d5636"><h3><i></i>Brute 重装者</h3><p>焊工面罩上一条红缝，巨大护肩，头缩在两肩之间，棕色皮大衣。</p></div>
+      <div class="zone" style="--c:var(--amber)"><h3><i></i>Overseer Boss</h3><p>四足安保机甲，两盏探照灯，中央红色激光眼。三个阶段逐步破损。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap split">
+    <div>
+      <h2>道具</h2>
+      <div class="sheet"><img src="props.png" alt="道具：货架、机柜、木箱、油桶、路锥、血包、金币、敌方子弹"></div>
+    </div>
+    <div class="notes" style="padding-top:46px">
+      <div><h3>真实的仓库</h3><p>托盘货架用蓝立柱加橙横梁，纸箱贴胶带和白标签。</p></div>
+      <div><h3>敌我子弹分开</h3><p>主角的羽刃是橙色加钢刃，敌方子弹是粉白核心、红圈、深红外描边。</p></div>
+      <div><h3>拾取物微微发光</h3><p>血包、金币和插地的羽刃在暗处都要能找到。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap">
+    <h2>光与区域色</h2>
+    <p class="muted">四个区域各有一种主光色。环境光是 17% 左右的夜蓝，手电是全场最亮的光。</p>
+    <div class="zones">
+      <div class="zone" style="--c:var(--amber)"><h3><i></i>仓储区 · 钠灯</h3><p><span class="hex">#F7AD45</span> 墙上灯具投下暖色光池，偶尔闪烁。</p></div>
+      <div class="zone" style="--c:var(--cyan)"><h3><i></i>机房 · 屏幕青光</h3><p><span class="hex">#7CC8D4</span> 机柜 LED 闪烁，地面是架空地板。</p></div>
+      <div class="zone" style="--c:var(--moon)"><h3><i></i>装卸区 · 月光</h3><p><span class="hex">#D8FBFF</span> 半开的卷帘门外照进一道冷光，Brute 从这里进场。</p></div>
+      <div class="zone" style="--c:var(--red)"><h3><i></i>安保区 · 警报红</h3><p><span class="hex">#EC3B4C</span> 脉冲闪烁的警报灯，Boss 战时全场切换到这个颜色。</p></div>
+      <div class="zone" style="--c:#fff6dc"><h3><i></i>手电 · 暖白</h3><p><span class="hex">#FFF6DC</span> 光锥保持现有的 65°，被货架、木箱、油桶挡住时投出长影。</p></div>
+    </div>
+    <p class="muted" style="margin-top:16px">引擎实现：改用 URP 2D Renderer，全局光调暗并染成夜蓝，手电用 Spot Light 2D，货架、木箱、油桶加 Shadow Caster 2D，后处理开 Bloom 和暗角。现有的自写黑暗 shader 会被替换。</p>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap">
+    <h2>AI 生成流程</h2>
+    <ol class="steps">
+      <li><span><b>用大尺寸生成</b>，提示词写明目标像素尺寸、3/4 俯视、左上光、纯色背景，并附上本页的图当参考图。</span></li>
+      <li><span><b>最近邻缩小</b>到目标格子，比如 32×32。</span></li>
+      <li><span><b>映射到 32 色</b>，用调色板文件，去掉调色板以外的颜色。</span></li>
+      <li><span><b>Aseprite 清理</b>：补描边、去杂点、对齐像素。</span></li>
+      <li><span><b>导出</b>为 PPU 32、Point 过滤、无压缩的 PNG。</span></li>
+    </ol>
+    <p class="muted" style="margin-top:14px">动画帧是 AI 最弱的环节，具体做法等风格确认后再定。如果上 Steam，商店页需要声明使用了 AI 生成内容。</p>
+  </div>
+</section>
+
+<section class="band tight">
+  <div class="wrap ask">
+    <h2>定稿与下一步</h2>
+    <p class="done">已定稿：女主角 Kestrel、红隼羽刃、大招悬停流程、四个敌人、整体亮度、无框 HUD 用 A 像素字、960×540 和 PPU 48。</p>
+    <ol>
+      <li>写给 Codex 的提示词：<span>按 Docs/ART_DIRECTION.md 生成素材、换成 URP 2D 光照、改分辨率和 PPU、实现大招、停用会覆盖美术的生成菜单。</span></li>
+      <li>还没设计的部分：<span>角色动画和朝向、商店和菜单界面、特效序列帧、其他区域的地块、游戏图标和商店封面。</span></li>
+    </ol>
+    <p class="files">全部文件在 Docs/ArtDirection/，预览图可以用 tools/ 里的脚本重新生成。</p>
+  </div>
+</section>
+
+<script>
+{
+  const cmp = document.getElementById('cmp');
+  const slide = document.getElementById('slide');
+  const after = document.getElementById('after');
+  const cropA = document.getElementById('cropA');
+  const cropB = document.getElementById('cropB');
+  const state = { lang: 'zh', font: 'A' };
+  const set = v => cmp.style.setProperty('--x', v + '%');
+  slide.addEventListener('input', () => set(slide.value));
+  set(slide.value);
+  const apply = () => {
+    after.src = 'styleframe2_' + state.font + '_' + state.lang + '.png';
+    cropA.src = 'styleframe2_A_' + state.lang + '.png';
+    cropB.src = 'styleframe2_B_' + state.lang + '.png';
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+    document.querySelectorAll('[data-font]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.font === state.font)));
+    try { localStorage.setItem('ns-hud2', JSON.stringify(state)); } catch (e) {}
+  };
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; apply(); }));
+  document.querySelectorAll('[data-font]').forEach(b => b.addEventListener('click', () => { state.font = b.dataset.font; apply(); }));
+  try {
+    const saved = JSON.parse(localStorage.getItem('ns-hud2') || 'null');
+    if (saved && (saved.lang === 'zh' || saved.lang === 'en')) { state.lang = saved.lang; }
+  } catch (e) {}
+  apply();
+}
+</script>

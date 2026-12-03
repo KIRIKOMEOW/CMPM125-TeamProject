@@ -49,7 +49,7 @@ public class ShopItemView : MonoBehaviour
         }
 
         if (levelText != null)
-            levelText.text = max < 0 && level > 0 ? $"x{level}" : "";
+            levelText.text = max < 0 && level > 0 ? $"X{level}" : "";
 
         if (priceText != null)
         {

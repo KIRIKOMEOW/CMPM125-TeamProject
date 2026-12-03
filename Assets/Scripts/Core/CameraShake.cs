@@ -86,7 +86,7 @@ public class CameraShake : MonoBehaviour
         RemoveOffset();
         float fade = Mathf.Clamp01((shakeUntil - Time.unscaledTime) / Mathf.Max(0.0001f, fadeDuration));
         Vector2 random = Random.insideUnitCircle * strength * fade;
-        appliedOffset = new Vector3(Mathf.Round(random.x * 32f) / 32f, Mathf.Round(random.y * 32f) / 32f, 0f);
+        appliedOffset = new Vector3(Mathf.Round(random.x * 48f) / 48f, Mathf.Round(random.y * 48f) / 48f, 0f);
         shakeTarget.localPosition += appliedOffset;
     }
 

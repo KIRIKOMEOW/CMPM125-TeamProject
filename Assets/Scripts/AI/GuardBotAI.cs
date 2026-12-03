@@ -40,6 +40,7 @@ public class GuardBotAI : EnemyBase
 
     public override EnemyType Type => EnemyType.GuardBot;
     protected override int SpawnMaxHP => guardMaxHP;
+    public event System.Action Fired;
     public string CurrentStateName => state.ToString();
     public bool HasLineOfSight { get; private set; }
 
@@ -86,7 +87,7 @@ public class GuardBotAI : EnemyBase
 
     private void UpdatePerception()
     {
-        bool targetAlive = Target != null && Target.Health != null && !Target.Health.IsDead;
+        bool targetAlive = Target != null && Target.Health != null && !Target.Health.IsDead && !Target.IsHovering;
         HasLineOfSight = false;
         if (targetAlive)
         {
@@ -222,6 +223,7 @@ public class GuardBotAI : EnemyBase
         }
         Vector2 shotDirection = lastSeenPosition - position;
         projectile.Launch(shotDirection.sqrMagnitude > 0.0001f ? shotDirection : direction, this);
+        Fired?.Invoke();
     }
 
     private void OnDrawGizmos()

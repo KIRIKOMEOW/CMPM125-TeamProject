@@ -33,17 +33,15 @@ public static class Loc
         }
     }
 
-    // Chinese glyphs come from the OS (Microsoft YaHei on Windows); Latin text keeps the default font.
-    public static Font Font
+    public static Font Font => GetFont(Current);
+
+    public static Font GetFont(Language language)
     {
-        get
-        {
-            if (Current == Language.Chinese)
-                return ChineseFont;
-            if (latinFont == null)
-                latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            return latinFont;
-        }
+        if (language == Language.Chinese)
+            return ChineseFont;
+        if (latinFont == null)
+            latinFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        return latinFont;
     }
 
     public static Font ChineseFont
@@ -51,16 +49,21 @@ public static class Loc
         get
         {
             if (chineseFont == null)
-                chineseFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "PingFang SC", "Noto Sans CJK SC", "Arial Unicode MS" }, 16);
+                chineseFont = UnityEngine.Font.CreateDynamicFontFromOSFont(new[] {
+                    "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", "PingFang SC",
+                    "Noto Sans CJK SC", "Arial Unicode MS"
+                }, 16);
             return chineseFont;
         }
     }
 
-    public static string Get(string key)
+    public static string Get(string key) => Get(key, Current);
+
+    public static string Get(string key, Language language)
     {
         if (!Table.TryGetValue(key, out string[] entry))
             return key;
-        return Current == Language.Chinese ? entry[1] : entry[0];
+        return language == Language.Chinese ? entry[1] : entry[0].ToUpperInvariant();
     }
 
     public static string Format(string key, params object[] args) => string.Format(Get(key), args);
@@ -81,6 +84,33 @@ public static class Loc
 
     private static readonly Dictionary<string, string[]> Table = new Dictionary<string, string[]>
     {
+        ["debug.ai.Patrol"] = new[] { "PATROL", "巡逻" },
+        ["debug.ai.Chase"] = new[] { "CHASE", "追击" },
+        ["debug.ai.Attack"] = new[] { "ATTACK", "攻击" },
+        ["debug.ai.Search"] = new[] { "SEARCH", "搜索" },
+        ["debug.ai.Pursue"] = new[] { "PURSUE", "追踪" },
+        ["debug.ai.WindUp"] = new[] { "WIND UP", "蓄力" },
+        ["debug.ai.Charge"] = new[] { "CHARGE", "冲撞" },
+        ["debug.ai.Recover"] = new[] { "RECOVER", "恢复" },
+        ["debug.ai.SlamWindUp"] = new[] { "SLAM WIND UP", "震地蓄力" },
+        ["debug.ai.BarrageWindUp"] = new[] { "BARRAGE WIND UP", "齐射蓄力" },
+        ["debug.ai.BeamWindUp"] = new[] { "BEAM WIND UP", "激光蓄力" },
+        ["debug.ai.BeamFire"] = new[] { "BEAM FIRE", "激光扫射" },
+        ["debug.ai.BombardWindUp"] = new[] { "BOMBARD WIND UP", "轰炸锁定" },
+        ["tut.key.hover"] = new[] { "R", "R" },
+        ["tut.key.throw"] = new[] { "LMB", "左键" },
+        ["zone.storage"] = new[] { "STORAGE", "仓储区" },
+        ["zone.server"] = new[] { "SERVER ROOM", "机房" },
+        ["zone.loading"] = new[] { "LOADING DOCK", "装卸区" },
+        ["zone.security"] = new[] { "SECURITY", "安保区" },
+        ["zone.exit"] = new[] { "EXIT", "出口" },
+        ["menu.title"] = new[] { "NIGHT SHIFT", "夜班" },
+        ["menu.credits"] = new[] { "Credits", "制作人员" },
+        ["credits.team"] = new[] { "Development team", "开发团队" },
+        ["credits.role.zhizhuo"] = new[] { "Gameplay, Audio & Art", "玩法开发、音频与美术" },
+        ["credits.role.weichen"] = new[] { "Boss Battles & Environment Design", "首领战与场景环境设计" },
+        ["credits.github"] = new[] { "View on GitHub", "在 GitHub 查看项目" },
+        ["menu.switchlanguage"] = new[] { "中文", "EN" },
         ["menu.subtitle"] = new[] { "Hold the warehouse until dawn.", "守住仓库，撑到天亮。" },
         ["menu.start"] = new[] { "START SHIFT", "开始值班" },
         ["menu.howto"] = new[] { "HOW TO PLAY", "玩法说明" },
@@ -100,6 +130,7 @@ public static class Loc
         ["options.tutorial"] = new[] { "Tutorial hints on night 1", "第一晚显示新手提示" },
         ["options.language"] = new[] { "Language", "语言" },
 
+        ["pause.keys"] = new[] { "ESC RESUME   ·   F1 EFFECTS   ·   F2 DEBUG", "ESC 继续   ·   F1 特效   ·   F2 调试" },
         ["pause.title"] = new[] { "PAUSED", "已暂停" },
         ["pause.resume"] = new[] { "RESUME", "继续" },
 
@@ -112,10 +143,10 @@ public static class Loc
         ["howto.p2.body"] = new[] {
             "Hold LEFT CLICK to throw. You carry 5 blades. They pierce through enemies, then stay where they land or stick into walls and crates.",
             "按住鼠标左键投掷。你身上有 5 把飞刃，它们会穿透敌人，然后留在落地的位置，或者钉在墙上和箱子上。" },
-        ["howto.p3.title"] = new[] { "RECALL", "飞刃回收" },
+        ["howto.p3.title"] = new[] { "RECALL & HOVER", "回收与悬停" },
         ["howto.p3.body"] = new[] {
-            "Press E or SPACE to pull every blade back. Returning blades hit everything on the way. 3 returning hits root an enemy for 1 second. Throw past a crowd, then recall through it!",
-            "按 E 或空格召回所有飞刃。回程的飞刃会打中路上的一切，被 3 把回程飞刃命中的敌人会被定身 1 秒。先把刃扔到敌群后面，再收回来穿过它们！" },
+            "E or SPACE recalls every blade. Three return hits root a foe for 1s. Each regular enemy kill earns 1 charge. Normal blades also earn 1 per Boss hit, on throw or recall. At 6, press R to hover. Move with WASD while aiming with the mouse. The 7 burst blades give no charge on Boss hits.",
+            "按 E 或空格回收所有羽刃。回程命中同一敌人 3 次可定身 1 秒。每击杀一个普通敌人充 1 格。普通羽刃投出或回收时，每次命中首领也充 1 格。满 6 格按 R 悬停，WASD 移动，鼠标独立瞄准。大招撒出的 7 根羽刃命中首领不充能。" },
         ["howto.p4.title"] = new[] { "ENEMIES & HAZARDS", "敌人与危险物" },
         ["howto.p4.body"] = new[] {
             "Rushers charge straight at you. Guard Bots shoot when they can see you, so break line of sight behind cover. Brutes wind up, then charge. Red barrels explode after 2 hits and set off nearby barrels.",
@@ -125,6 +156,13 @@ public static class Loc
             "Defend the warehouse for six nights. Spend coins between nights. Low health increases med kit drops. Finish a night unharmed for bonus coins the next night. On night seven, defeat the Security Overseer.",
             "守住仓库六晚，夜间战斗结束后可用金币补给。低血量时更容易获得医疗包；整晚未受伤，次晚可获额外金币。第七晚击败安保监察者即可通关。" },
 
+        ["hud.recall"] = new[] { "E RECALL", "E 回收" },
+        ["hud.hover"] = new[] { "R HOVER", "R 悬停" },
+        ["hud.hover.kill"] = new[] { "KILL +1", "击杀敌人 +1" },
+        ["hud.hover.bossHit"] = new[] { "BLADE HITS BOSS +1", "普通羽刃命中首领 +1" },
+        ["hud.hover.ready"] = new[] { "HOVER READY", "悬停就绪" },
+        ["hud.boss"] = new[] { "SECURITY OVERSEER", "安保监察者" },
+        ["hud.boss.phase"] = new[] { "PHASE {0}/3", "阶段 {0}/3" },
         ["hud.wave"] = new[] { "NIGHT {0}", "第 {0} 晚" },
         ["hud.recall.ready"] = new[] { "RECALL READY", "可以回收" },
         ["hud.recall.cd"] = new[] { "RECALL {0:0.0}s", "回收冷却 {0:0.0} 秒" },

@@ -207,8 +207,6 @@ public static partial class NightShiftBuilder
         languageText.text = "中文";
         languageText.gameObject.AddComponent<LanguageNameLabel>();
 
-        Txt(menu, "Footer", BC, BC, new Vector2(0f, 6f), new Vector2(400f, 10f), "CMPM 125  ·  Gameplay Project  ·  Fall 2026", 7, new Color(1f, 1f, 1f, 0.35f), TextAnchor.MiddleCenter, null);
-
         Set(ui, "startButton", start);
         Set(ui, "menuHowToButton", howTo);
         Set(ui, "menuOptionsButton", options);

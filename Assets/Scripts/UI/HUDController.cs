@@ -17,11 +17,20 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Color recallReadyColor = new Color(1f, 0.63f, 0.24f);
     [SerializeField] private Color recallCoolingColor = new Color(0.45f, 0.5f, 0.65f);
 
+    [Header("Hover")]
+    [SerializeField] private Image[] chargePips = new Image[0];
+    [SerializeField] private Sprite chargeOn;
+    [SerializeField] private Sprite chargeOff;
+    [SerializeField] private Text hoverText;
+    [SerializeField] private Text hoverReadyText;
+
     [Header("Night Progress")]
     [SerializeField] private Image[] wavePips = new Image[0];
     [SerializeField] private Sprite pipDone;
     [SerializeField] private Sprite pipCurrent;
     [SerializeField] private Sprite pipTodo;
+    [SerializeField] private Sprite pipBoss;
+    [SerializeField] private Sprite pipBossActive;
     [SerializeField] private Text waveText;
     [SerializeField] private Text timerText;
 
@@ -38,18 +47,23 @@ public class HUDController : MonoBehaviour
     [SerializeField] private Image hurtOverlay;
     [SerializeField] private float hurtFadeTime = 0.45f;
 
-    private RectTransform bossPanel;
-    private Image bossFill;
-    private Text bossTitle, bossPhase, bossValue;
-    private BruteAI displayedBoss;
-    private float nextBossSearch;
+    [Header("Boss")]
+    [SerializeField] private RectTransform bossPanel;
+    [SerializeField] private Image bossFill;
+    [SerializeField] private Text bossTitle;
+    [SerializeField] private Text bossPhase;
+    [SerializeField] private Text bossValue;
 
+    private int bossStage;
+    private int ultCharge;
+    private int ultCapacity = 6;
+    private bool hovering;
+    private string bannerKey;
+    private int bannerWave;
     private float bannerUntil;
     private float hurtAlpha;
     private int currentWave;
     private int clearedWave;
-    private float recallRemaining;
-    private float recallTotal = 1f;
 
     private void OnEnable()
     {
@@ -63,20 +77,13 @@ public class HUDController : MonoBehaviour
         GameEvents.WaveTimerChanged += OnTimerChanged;
         GameEvents.PlayerHit += OnPlayerHit;
         GameEvents.RunReset += OnRunReset;
+        GameEvents.UltChargeChanged += OnUltChargeChanged;
+        GameEvents.UltStateChanged += OnUltStateChanged;
+        GameEvents.BossHealthChanged += OnBossHealthChanged;
         Loc.Changed += RefreshText;
 
-        // The HUD is hidden in menus, so pull a fresh snapshot whenever it reappears.
-        if (GameManager.Instance != null)
-        {
-            currentWave = GameManager.Instance.CurrentWave;
-            OnCoinsChanged(GameManager.Instance.Coins);
-            if (GameManager.Instance.Player != null)
-                GameManager.Instance.Player.PublishStatus();
-        }
         RefreshPips();
         RefreshText();
-        nextBossSearch = 0f;
-        RefreshBossPanel();
     }
 
     private void OnDisable()
@@ -91,6 +98,9 @@ public class HUDController : MonoBehaviour
         GameEvents.WaveTimerChanged -= OnTimerChanged;
         GameEvents.PlayerHit -= OnPlayerHit;
         GameEvents.RunReset -= OnRunReset;
+        GameEvents.UltChargeChanged -= OnUltChargeChanged;
+        GameEvents.UltStateChanged -= OnUltStateChanged;
+        GameEvents.BossHealthChanged -= OnBossHealthChanged;
         Loc.Changed -= RefreshText;
         hurtAlpha = 0f;
         ApplyHurtAlpha();
@@ -98,7 +108,6 @@ public class HUDController : MonoBehaviour
 
     private void Update()
     {
-        RefreshBossPanel();
         // Unscaled so the banner, red edge and pip pulse still animate during hit stop.
         if (bannerGroup != null && bannerGroup.alpha > 0f)
             bannerGroup.alpha = Mathf.Clamp01((bannerUntil - Time.unscaledTime) / 0.4f);
@@ -117,128 +126,55 @@ public class HUDController : MonoBehaviour
         }
     }
 
-    private void RefreshBossPanel()
+    private void OnBossHealthChanged(int current, int max, int phase)
     {
-        bool playing = GameManager.Instance != null &&
-            GameManager.Instance.State == GameState.Playing &&
-            GameManager.Instance.CurrentWave == GameManager.TotalWaves;
-        if (playing && (displayedBoss == null || !displayedBoss.isActiveAndEnabled ||
-            !displayedBoss.IsBoss || displayedBoss.Health == null || displayedBoss.Health.IsDead))
+        bossStage = phase;
+        if (bossPanel != null) bossPanel.gameObject.SetActive(current > 0 && max > 0);
+        if (bossFill != null) bossFill.fillAmount = max > 0 ? (float)current / max : 0f;
+        if (bossValue != null) bossValue.text = $"{current}/{max}";
+        RefreshBossText();
+        RefreshHoverText();
+    }
+
+    private void RefreshBossText()
+    {
+        if (bossTitle != null) bossTitle.text = Loc.Get("hud.boss");
+        if (bossPhase != null) bossPhase.text = Loc.Format("hud.boss.phase", bossStage);
+    }
+
+    private void OnUltChargeChanged(int current, int max)
+    {
+        ultCharge = current;
+        ultCapacity = max;
+        // The six cells still represent the full meter if designers change its capacity.
+        int filled = max > 0 ? Mathf.FloorToInt((float)current * chargePips.Length / max) : 0;
+        for (int i = 0; i < chargePips.Length; i++)
+            if (chargePips[i] != null) chargePips[i].sprite = i < filled ? chargeOn : chargeOff;
+        RefreshHoverText();
+    }
+
+    private void OnUltStateChanged(bool active)
+    {
+        hovering = active;
+        RefreshHoverText();
+    }
+
+    private void RefreshHoverText()
+    {
+        if (hoverText != null)
         {
-            displayedBoss = null;
-            if (Time.unscaledTime >= nextBossSearch)
-            {
-                nextBossSearch = Time.unscaledTime + 0.2f;
-                foreach (BruteAI brute in FindObjectsByType<BruteAI>())
-                    if (brute.IsBoss && brute.Health != null && !brute.Health.IsDead)
-                    {
-                        displayedBoss = brute;
-                        break;
-                    }
-            }
+            hoverText.text = Loc.Get("hud.hover");
+            hoverText.color = hovering ? new Color32(255, 217, 122, 255) : new Color32(230, 233, 238, 255);
         }
-
-        bool show = playing && displayedBoss != null;
-        if (!show)
+        if (hoverReadyText != null)
         {
-            if (bossPanel != null) bossPanel.gameObject.SetActive(false);
-            if (!playing) displayedBoss = null;
-            return;
+            bool ready = !hovering && ultCapacity > 0 && ultCharge >= ultCapacity;
+            bool bossFight = bossStage > 0 || currentWave == GameManager.TotalWaves;
+            string hint = bossFight ? "hud.hover.bossHit" : "hud.hover.kill";
+            hoverReadyText.text = Loc.Get(ready ? "hud.hover.ready" : hint);
+            hoverReadyText.color = ready ? new Color32(255, 217, 122, 255) : new Color32(230, 233, 238, 255);
+            hoverReadyText.enabled = true;
         }
-
-        if (bossPanel == null) BuildBossPanel();
-        bossPanel.gameObject.SetActive(true);
-        int hp = displayedBoss.Health.CurrentHP;
-        int max = displayedBoss.Health.MaxHP;
-        float fraction = max > 0 ? Mathf.Clamp01((float)hp / max) : 0f;
-        int phase = displayedBoss.BossPhase;
-        bossFill.fillAmount = fraction;
-        bossFill.color = new Color32(220, 56, 70, 255);
-        bossTitle.font = bossPhase.font = bossValue.font = Loc.Font;
-        bool chinese = Loc.Current == Language.Chinese;
-        bossTitle.text = chinese ? "安保监察者" : "SECURITY OVERSEER";
-        bossPhase.text = chinese ? $"阶段 {phase}/3" : $"PHASE {phase}/3";
-        bossValue.text = $"{hp}/{max}";
-    }
-
-    private void BuildBossPanel()
-    {
-        // Reuse the actual HUD artwork, not a separate GUI skin.
-        Image status = transform.Find("Status")?.GetComponent<Image>();
-        Image hpBackground = healthFill != null ? healthFill.transform.parent.GetComponent<Image>() : null;
-        Image panel = BossImage(transform, "Boss HUD", status != null ? status.sprite : null,
-            status != null ? status.color : new Color32(20, 18, 32, 240),
-            new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(300f, 44f));
-        bossPanel = panel.rectTransform;
-        if (status != null) panel.type = status.type;
-
-        Color accent = new Color32(255, 160, 60, 255);
-        Color text = new Color32(230, 234, 245, 255);
-        bossTitle = BossText(bossPanel, "Boss Name", new Vector2(-42f, 12f),
-            new Vector2(202f, 13f), 10, accent, TextAnchor.MiddleLeft);
-        bossPhase = BossText(bossPanel, "Phase", new Vector2(105f, 12f),
-            new Vector2(80f, 13f), 8, new Color32(150, 160, 190, 255), TextAnchor.MiddleRight);
-
-        Image track = BossImage(bossPanel, "HP Bar", hpBackground != null ? hpBackground.sprite : null,
-            hpBackground != null ? hpBackground.color : new Color32(32, 24, 42, 255),
-            new Vector2(0.5f, 0.5f), new Vector2(0f, -2f), new Vector2(284f, 12f));
-        if (hpBackground != null) track.type = hpBackground.type;
-        bossFill = BossImage(track.rectTransform, "Fill", healthFill != null ? healthFill.sprite : null,
-            new Color32(220, 56, 70, 255), new Vector2(0.5f, 0.5f),
-            Vector2.zero, new Vector2(280f, 8f));
-        bossFill.type = Image.Type.Filled;
-        bossFill.fillMethod = Image.FillMethod.Horizontal;
-        bossFill.fillOrigin = 0;
-
-        // Mark the phase thresholds on the same health scale.
-        foreach (float threshold in new[] { 0.30f, 0.65f })
-            BossImage(track.rectTransform, "Phase Threshold", null, new Color32(20, 18, 32, 255),
-                new Vector2(0.5f, 0.5f), new Vector2((threshold - 0.5f) * 280f, 0f), new Vector2(1f, 8f));
-        bossValue = BossText(bossPanel, "HP Value", new Vector2(0f, -15f),
-            new Vector2(284f, 10f), 8, text, TextAnchor.MiddleCenter);
-    }
-
-    private static RectTransform BossRect(Transform parent, string name, Vector2 anchor,
-        Vector2 position, Vector2 size)
-    {
-        GameObject go = new GameObject(name, typeof(RectTransform));
-        RectTransform rect = go.GetComponent<RectTransform>();
-        rect.SetParent(parent, false);
-        rect.anchorMin = rect.anchorMax = anchor;
-        rect.pivot = new Vector2(0.5f, anchor.y == 0f ? 0f : 0.5f);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = size;
-        return rect;
-    }
-
-    private static Image BossImage(Transform parent, string name, Sprite sprite, Color color,
-        Vector2 anchor, Vector2 position, Vector2 size)
-    {
-        Image image = BossRect(parent, name, anchor, position, size).gameObject.AddComponent<Image>();
-        image.sprite = sprite;
-        image.color = color;
-        image.raycastTarget = false;
-        return image;
-    }
-
-    private static Text BossText(Transform parent, string name, Vector2 position, Vector2 size,
-        int fontSize, Color color, TextAnchor alignment)
-    {
-        Text label = BossRect(parent, name, new Vector2(0.5f, 0.5f), position, size)
-            .gameObject.AddComponent<Text>();
-        label.font = Loc.Font;
-        label.fontSize = fontSize;
-        label.fontStyle = FontStyle.Bold;
-        label.color = color;
-        label.alignment = alignment;
-        label.resizeTextForBestFit = true;
-        label.resizeTextMinSize = 5;
-        label.resizeTextMaxSize = fontSize;
-        label.raycastTarget = false;
-        Outline outline = label.gameObject.AddComponent<Outline>();
-        outline.effectColor = new Color(0.08f, 0.07f, 0.12f, 1f);
-        outline.effectDistance = new Vector2(1f, -1f);
-        return label;
     }
 
     private void OnHealthChanged(int current, int max)
@@ -262,14 +198,11 @@ public class HUDController : MonoBehaviour
 
     private void OnRecallChanged(float remaining, float total)
     {
-        recallRemaining = remaining;
-        recallTotal = total;
         if (recallFill != null)
         {
             recallFill.fillAmount = total > 0f ? 1f - remaining / total : 1f;
             recallFill.color = remaining > 0f ? recallCoolingColor : recallReadyColor;
         }
-        RefreshRecallText();
     }
 
     private void OnCoinsChanged(int total)
@@ -284,21 +217,28 @@ public class HUDController : MonoBehaviour
         clearedWave = wave - 1;
         RefreshPips();
         RefreshText();
-        ShowBanner(wave == totalWaves ? Loc.Get("hud.banner.final") : Loc.Format("hud.banner.wave", wave));
+        ShowBanner(wave == totalWaves ? "hud.banner.final" : "hud.banner.wave", wave);
     }
 
     private void OnWaveCleared(int wave)
     {
         clearedWave = wave;
         RefreshPips();
-        ShowBanner(Loc.Get(wave >= GameManager.TotalWaves ? "hud.banner.dawn" : "hud.banner.cleared"));
+        ShowBanner(wave >= GameManager.TotalWaves ? "hud.banner.dawn" : "hud.banner.cleared", wave);
     }
 
     private void OnRunReset()
     {
-        displayedBoss = null;
-        nextBossSearch = 0f;
-        if (bossPanel != null) bossPanel.gameObject.SetActive(false);
+        OnBossHealthChanged(0, 0, 0);
+        OnUltStateChanged(false);
+        OnUltChargeChanged(0, ultCapacity);
+        OnCoinsChanged(0);
+        OnTimerChanged(0f);
+        OnEnemiesChanged(0);
+        bannerKey = null;
+        if (bannerGroup != null) bannerGroup.alpha = 0f;
+        hurtAlpha = 0f;
+        ApplyHurtAlpha();
         currentWave = 0;
         clearedWave = 0;
         RefreshPips();
@@ -333,6 +273,8 @@ public class HUDController : MonoBehaviour
                 continue;
             int wave = i + 1;
             wavePips[i].sprite = wave <= clearedWave ? pipDone : wave == currentWave ? pipCurrent : pipTodo;
+            if (wave == GameManager.TotalWaves)
+                wavePips[i].sprite = wave <= currentWave ? pipBossActive : pipBoss;
             wavePips[i].color = Color.white;
         }
     }
@@ -341,22 +283,18 @@ public class HUDController : MonoBehaviour
     {
         if (waveText != null)
             waveText.text = Loc.Format("hud.wave", Mathf.Max(1, currentWave));
-        RefreshRecallText();
+        if (recallText != null) recallText.text = Loc.Get("hud.recall");
+        RefreshBossText();
+        RefreshHoverText();
+        if (bannerText != null && bannerKey != null)
+            bannerText.text = Loc.Format(bannerKey, bannerWave);
     }
 
-    private void RefreshRecallText()
+    private void ShowBanner(string key, int wave)
     {
-        if (recallText != null)
-            recallText.text = recallRemaining > 0f ? Loc.Format("hud.recall.cd", recallRemaining) : Loc.Get("hud.recall.ready");
-    }
-
-    private void ShowBanner(string message)
-    {
-        if (bannerText != null)
-        {
-            bannerText.font = Loc.Font;
-            bannerText.text = message;
-        }
+        bannerKey = key;
+        bannerWave = wave;
+        if (bannerText != null) bannerText.text = Loc.Format(key, wave);
         if (bannerGroup != null)
             bannerGroup.alpha = 1f;
         bannerUntil = Time.unscaledTime + bannerDuration;

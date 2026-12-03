@@ -105,7 +105,7 @@ public class TutorialHints : MonoBehaviour
         messageText.font = Loc.Font;
         switch (step)
         {
-            case Step.Throw: Show("tut.throw", "LMB"); break;
+            case Step.Throw: Show("tut.throw", Loc.Get("tut.key.throw")); break;
             case Step.Recall: Show("tut.recall", "E"); break;
             case Step.Pierce: Show("tut.pierce", "!"); break;
             case Step.Barrel: Show("tut.barrel", "!"); break;

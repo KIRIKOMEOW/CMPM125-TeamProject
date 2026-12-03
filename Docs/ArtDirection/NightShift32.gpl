@@ -1,0 +1,36 @@
+GIMP Palette
+Name: Night Shift 32
+Columns: 8
+#
+ 11  10  18	Ink 0 - outline, deepest shadow
+ 23  21  31	Ink 1 - dark cloth, rubber
+ 36  34  47	Ink 2 - concrete shadow, pants
+ 53  53  72	Steel 3 - concrete, hoodie
+ 76  80 104	Steel 4 - steel mid
+110 118 144	Steel 5 - steel light
+160 168 184	Steel 6 - plastic, reflective tape
+230 233 238	Steel 7 - specular, blade edge
+ 19  34  58	Night blue a - ambient shadow
+ 29  58  90	Night blue b - uniform shadow
+ 44  90 124	Night blue c - uniform base, rack uprights
+ 67 134 160	Night blue d - uniform light
+124 200 212	Night blue e - server glow, screens
+216 251 255	Night blue f - screen highlight, moonlight
+ 58  29  23	Warm g - rust dark
+122  46  27	Warm h - scarf shadow
+194  78  34	Warm i - rack beams, scarf
+236 122  44	Warm j - Kestrel orange, blade trail
+247 173  69	Warm k - sodium lamp, hazard paint
+255 217 122	Warm l - coin, highlight
+255 246 220	Warm m - flashlight core
+ 74  50  38	Wood n - pallet, cardboard dark
+125  86  54	Wood o - cardboard
+185 129  87	Wood p - cardboard light, skin shadow
+237 195 154	Wood q - skin, tape
+ 42  13  28	Danger r - enemy dark
+ 94  20  48	Danger s - enemy shadow
+168  31  60	Danger t - barrel, crowbar
+236  59  76	Danger u - enemy eyes, alarm
+255 143 128	Danger v - enemy glow core
+ 31 107  79	Signal w - exit sign dark
+ 79 208 138	Signal x - exit sign, medkit, OK

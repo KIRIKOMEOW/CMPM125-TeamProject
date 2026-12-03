@@ -19,6 +19,10 @@ public static class GameEvents
     public static event Action<Vector2, EnemyType> EnemyKilled;
     public static event Action<Vector2> PlayerHit;
     public static event Action<Vector2> BarrelExploded;
+    public static event Action<int, int> UltChargeChanged;
+    public static event Action<bool> UltStateChanged;
+    public static event Action UltReleased;
+    public static event Action<int, int, int> BossHealthChanged;
     public static event Action RecallStarted;
 
     // Wave systems and scene props use this before pooled objects are returned.
@@ -40,6 +44,10 @@ public static class GameEvents
     public static void RaiseEnemyKilled(Vector2 position, EnemyType type) => EnemyKilled?.Invoke(position, type);
     public static void RaisePlayerHit(Vector2 position) => PlayerHit?.Invoke(position);
     public static void RaiseBarrelExploded(Vector2 position) => BarrelExploded?.Invoke(position);
+    public static void RaiseUltChargeChanged(int current, int max) => UltChargeChanged?.Invoke(current, max);
+    public static void RaiseUltStateChanged(bool active) => UltStateChanged?.Invoke(active);
+    public static void RaiseUltReleased() => UltReleased?.Invoke();
+    public static void RaiseBossHealthChanged(int current, int max, int phase) => BossHealthChanged?.Invoke(current, max, phase);
     public static void RaiseRecallStarted() => RecallStarted?.Invoke();
     public static void RaiseRunReset() => RunReset?.Invoke();
 
@@ -62,6 +70,10 @@ public static class GameEvents
         EnemyKilled = null;
         PlayerHit = null;
         BarrelExploded = null;
+        UltChargeChanged = null;
+        UltStateChanged = null;
+        UltReleased = null;
+        BossHealthChanged = null;
         RecallStarted = null;
         RunReset = null;
     }

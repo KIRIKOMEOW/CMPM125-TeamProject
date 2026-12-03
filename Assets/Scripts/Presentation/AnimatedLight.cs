@@ -1,8 +1,8 @@
 
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(SpriteRenderer))]
 public class AnimatedLight : MonoBehaviour
 {
     public enum LightMode
@@ -33,8 +33,32 @@ public class AnimatedLight : MonoBehaviour
     [Range(0f, 1f)]
     public float flickerChance = 0.15f;
 
+    public bool normallyDark;
+
+    private System.Random noise;
     private SpriteRenderer spriteRenderer;
+    private Light2D light2D;
+    private float initialIntensity;
+    private Color zoneColor;
     private Color originalColor;
+
+    private void OnEnable()
+    {
+        GameEvents.WaveStarted += OnWaveStarted;
+        GameEvents.RunReset += RestoreZone;
+    }
+
+    private void OnWaveStarted(int wave, int total)
+    {
+        if (light2D != null)
+            light2D.color = wave == total ? new Color32(236, 59, 76, 255) : zoneColor;
+    }
+
+    private void RestoreZone()
+    {
+        if (light2D != null) light2D.color = zoneColor;
+    }
+
     private float phase;
     private float flickerTimer;
     private float flickerBrightness = 1f;
@@ -42,10 +66,17 @@ public class AnimatedLight : MonoBehaviour
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-        originalColor = spriteRenderer.color;
+        if (spriteRenderer != null) originalColor = spriteRenderer.color;
+        light2D = GetComponent<Light2D>();
+        if (light2D != null)
+        {
+            initialIntensity = light2D.intensity;
+            zoneColor = light2D.color;
+        }
 
+        noise = new System.Random(Mathf.RoundToInt(transform.position.x * 107f + transform.position.y * 719f));
         phase = randomPhase
-            ? Random.Range(0f, 10f)
+            ? (float)noise.NextDouble() * 10f
             : 0f;
     }
 
@@ -73,16 +104,11 @@ public class AnimatedLight : MonoBehaviour
 
                 if (flickerTimer <= 0f)
                 {
-                    flickerBrightness =
-                        Random.value < flickerChance
-                        ? Random.Range(
-                            minimumBrightness,
-                            maximumBrightness
-                        )
-                        : maximumBrightness;
-
-                    flickerTimer =
-                        Random.Range(0.05f, 0.25f) / speed;
+                    bool irregular = noise.NextDouble() < flickerChance;
+                    flickerBrightness = normallyDark
+                        ? (irregular ? maximumBrightness : minimumBrightness)
+                        : (irregular ? Mathf.Lerp(minimumBrightness, maximumBrightness, (float)noise.NextDouble()) : maximumBrightness);
+                    flickerTimer = Mathf.Lerp(0.05f, 0.25f, (float)noise.NextDouble()) / speed;
                 }
 
                 brightness = flickerBrightness;
@@ -95,6 +121,12 @@ public class AnimatedLight : MonoBehaviour
                 break;
         }
 
+        if (light2D != null)
+        {
+            light2D.intensity = initialIntensity * brightness;
+            return;
+        }
+        if (spriteRenderer == null) return;
         Color color = originalColor;
         color.a = originalColor.a * brightness;
         spriteRenderer.color = color;
@@ -102,7 +134,10 @@ public class AnimatedLight : MonoBehaviour
 
     private void OnDisable()
     {
-        if (spriteRenderer != null)
-            spriteRenderer.color = originalColor;
+        GameEvents.WaveStarted -= OnWaveStarted;
+        GameEvents.RunReset -= RestoreZone;
+        RestoreZone();
+        if (light2D != null) light2D.intensity = initialIntensity;
+        if (spriteRenderer != null) spriteRenderer.color = originalColor;
     }
 }

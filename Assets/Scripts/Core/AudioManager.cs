@@ -5,7 +5,7 @@ using UnityEngine;
 public enum SfxId
 {
     Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick, EmptyAmmo, RecallBlocked, BladePickup,
-    BossLaserCharge, BossLaserPulse, BossDash, BossVolley, BossTargetLock
+    BossLaserCharge, BossLaserPulse, BossDash, BossVolley, BossTargetLock, UltLeap, UltRelease
 }
 
 [DisallowMultipleComponent]
@@ -41,7 +41,7 @@ public class AudioManager : MonoBehaviour
 
     private readonly AudioClip[] clips = new AudioClip[Enum.GetValues(typeof(SfxId)).Length];
     private AudioClip generatedEmptyAmmo, generatedRecallBlocked, generatedBladePickup;
-    private readonly List<AudioClip> generatedBossCues = new List<AudioClip>();
+    private readonly List<AudioClip> generatedCombatCues = new List<AudioClip>();
     private readonly AudioSource[] explosionVoices = new AudioSource[2];
     private readonly AudioLowPassFilter[] explosionFilters = new AudioLowPassFilter[2];
     private float lastExplosionAt = float.NegativeInfinity;
@@ -95,14 +95,15 @@ public class AudioManager : MonoBehaviour
             clips[(int)SfxId.BladePickup] = generatedBladePickup = CreateBladePickupClip();
 
         foreach (SfxId id in new[] { SfxId.BossLaserCharge, SfxId.BossLaserPulse, SfxId.BossDash,
-            SfxId.BossVolley, SfxId.BossTargetLock })
+            SfxId.BossVolley, SfxId.BossTargetLock, SfxId.UltLeap, SfxId.UltRelease })
         {
             if (clips[(int)id] != null) continue;
-            float[] data = CombatSfx.BossCue(id);
+            float[] data = id == SfxId.UltLeap || id == SfxId.UltRelease
+                ? CombatSfx.HoverCue(id == SfxId.UltRelease) : CombatSfx.BossCue(id);
             AudioClip clip = AudioClip.Create(id.ToString(), data.Length, 1, CombatSfx.Rate, false);
             clip.SetData(data, 0);
             clips[(int)id] = clip;
-            generatedBossCues.Add(clip);
+            generatedCombatCues.Add(clip);
         }
 
         // Isolate the low-pass from other sounds and let both explosion tails finish naturally.
@@ -197,6 +198,8 @@ public class AudioManager : MonoBehaviour
         GameEvents.BladeThrown += OnBladeThrown;
         GameEvents.EnemyHit += OnEnemyHit;
         GameEvents.RecallStarted += OnRecallStarted;
+        GameEvents.UltStateChanged += OnHoverState;
+        GameEvents.UltReleased += OnHoverRelease;
         GameEvents.EnemyKilled += OnEnemyKilled;
         GameEvents.PlayerHit += OnPlayerHit;
         GameEvents.BarrelExploded += OnBarrelExploded;
@@ -211,6 +214,8 @@ public class AudioManager : MonoBehaviour
         GameEvents.BladeThrown -= OnBladeThrown;
         GameEvents.EnemyHit -= OnEnemyHit;
         GameEvents.RecallStarted -= OnRecallStarted;
+        GameEvents.UltStateChanged -= OnHoverState;
+        GameEvents.UltReleased -= OnHoverRelease;
         GameEvents.EnemyKilled -= OnEnemyKilled;
         GameEvents.PlayerHit -= OnPlayerHit;
         GameEvents.BarrelExploded -= OnBarrelExploded;
@@ -244,7 +249,7 @@ public class AudioManager : MonoBehaviour
         if (generatedEmptyAmmo != null) Destroy(generatedEmptyAmmo);
         if (generatedRecallBlocked != null) Destroy(generatedRecallBlocked);
         if (generatedBladePickup != null) Destroy(generatedBladePickup);
-        foreach (AudioClip clip in generatedBossCues) Destroy(clip);
+        foreach (AudioClip clip in generatedCombatCues) Destroy(clip);
     }
 
     private void OnApplicationPause(bool paused)
@@ -367,6 +372,11 @@ public class AudioManager : MonoBehaviour
 
     private void OnBladeThrown(Vector2 position) => PlaySfx(SfxId.Throw);
     private void OnEnemyHit(Vector2 position, bool fromRecall) => PlaySfx(SfxId.Hit);
+    private void OnHoverState(bool active)
+    {
+        if (active) PlaySfx(SfxId.UltLeap, 0f);
+    }
+    private void OnHoverRelease() => PlaySfx(SfxId.UltRelease, 0f);
     private void OnRecallStarted() => PlaySfx(SfxId.Recall);
     private void OnEnemyKilled(Vector2 position, EnemyType type) => PlaySfx(SfxId.EnemyDie);
     private void OnPlayerHit(Vector2 position) => PlaySfx(SfxId.PlayerHurt);

@@ -25,7 +25,11 @@ public class BruteAI : EnemyBase
 
     [Header("Security Overseer")]
     [SerializeField] private int bossMaxHP = 1200;
-    [SerializeField] private float bossScale = 1.65f;
+    [UnityEngine.Serialization.FormerlySerializedAs("bossScale")]
+    [SerializeField] private float bossColliderMultiplier = 1.65f;
+    [SerializeField] private Sprite[] bossPhaseSprites = new Sprite[3];
+    [SerializeField] private Sprite[] bossPhaseEmissives = new Sprite[3];
+    [SerializeField] private Material beamMaterial;
     [SerializeField] private float slamRadius = 4f;
     [SerializeField] private float bossAttackRange = 14f;
     [SerializeField] private float beamHalfWidth = 0.45f;
@@ -47,11 +51,16 @@ public class BruteAI : EnemyBase
     private GameObject bossBoltPrefab;
     private SpriteRenderer bossBody;
     private Sprite originalBodySprite;
-    private Sprite[] bossSprites;
+    private Sprite originalEmission;
+    private CharacterVisual characterVisual;
+    private CapsuleCollider2D hurtbox;
+    private Vector2 normalHurtboxSize, normalHurtboxOffset;
     private int shownPhase;
     [Header("Overseer Beam Visuals")]
-    [Tooltip("Laser origin relative to the center of the 48px boss sprite, in normalized sprite coordinates. Follows body animation and horizontal flip.")]
-    [SerializeField] private Vector2 laserOriginOffset = new Vector2(2.5f / 48f, -1.5f / 48f);
+    [Tooltip("Laser eye relative to the center of the 120px phase sprite, in normalized sprite coordinates. Follows body animation and horizontal flip.")]
+    [SerializeField] private Vector2 laserOriginOffset = new Vector2(-0.0036f, 0.0405f);
+    [Tooltip("Phase-specific eye displacement relative to the first phase, in normalized sprite coordinates.")]
+    [SerializeField] private Vector2[] phaseEyeOffsets = { Vector2.zero, new Vector2(0.0120f, 0.0428f), new Vector2(0.0023f, 0.0154f) };
     [SerializeField] private Color phase1LaserColor = new Color(0.12f, 0.60f, 1f, 1f);
     [SerializeField] private Color phase2LaserColor = new Color(1f, 0.82f, 0.10f, 1f);
     [SerializeField] private Color phase3LaserColor = new Color(1f, 0.12f, 0.18f, 1f);
@@ -73,19 +82,15 @@ public class BruteAI : EnemyBase
     private readonly Color[] laserColors = new Color[LaserStrips * 4];
     private readonly Vector2[] laserUVs = new Vector2[LaserStrips * 4];
     private readonly int[] laserTriangles = new int[LaserStrips * 6];
-    private Material laserMeshMaterial;
     private Mesh sweepMesh;
     private MeshRenderer sweepRenderer;
-    private Material sweepMaterial;
     private const int SweepSamples = 32;
     private readonly Vector3[] sweepVertices = new Vector3[SweepSamples + 2];
     private readonly Color[] sweepColors = new Color[SweepSamples + 2];
     private readonly int[] sweepTriangles = new int[SweepSamples * 3];
     private Vector2 lockedAim;
     private bool isBoss;
-    private Vector3 normalScale;
     private LineRenderer warningRing;
-    private Material warningMaterial;
     private int attackNumber;
     private float bossIntroUntil;
     public bool IsBoss => isBoss;
@@ -107,7 +112,14 @@ public class BruteAI : EnemyBase
     protected override void Awake()
     {
         base.Awake();
-        normalScale = transform.localScale;
+        characterVisual = GetComponent<CharacterVisual>();
+        hurtbox = GetComponent<CapsuleCollider2D>();
+        if (hurtbox != null)
+        {
+            normalHurtboxSize = hurtbox.size;
+            normalHurtboxOffset = hurtbox.offset;
+        }
+        if (characterVisual != null) originalEmission = characterVisual.EmissiveSprite;
         bossBody = transform.Find("Body")?.GetComponent<SpriteRenderer>();
         if (bossBody != null) originalBodySprite = bossBody.sprite;
         Body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
@@ -138,7 +150,11 @@ public class BruteAI : EnemyBase
         isBoss = true;
         bossBoltPrefab = projectilePrefab;
         shownPhase = 0;
-        transform.localScale = normalScale * bossScale;
+        if (hurtbox != null)
+        {
+            hurtbox.size = normalHurtboxSize * bossColliderMultiplier;
+            hurtbox.offset = normalHurtboxOffset * bossColliderMultiplier;
+        }
         Health.ResetHealth(bossMaxHP);
         UpdateBossArt();
         attackNumber = 0;
@@ -150,91 +166,54 @@ public class BruteAI : EnemyBase
 
     private void ResetBossMode()
     {
+        if (isBoss) GameEvents.RaiseBossHealthChanged(0, 0, 0);
         isBoss = false;
         bossBoltPrefab = null;
         if (bossBody != null) bossBody.sprite = originalBodySprite;
         HideBeamVisuals();
-        transform.localScale = normalScale;
+        characterVisual?.SetEmissive(originalEmission);
+        if (hurtbox != null)
+        {
+            hurtbox.size = normalHurtboxSize;
+            hurtbox.offset = normalHurtboxOffset;
+        }
         if (warningRing != null) warningRing.enabled = false;
     }
 
     private void UpdateBossArt()
     {
-        if (bossBody == null || originalBodySprite == null || shownPhase == BossPhase) return;
-        if (bossSprites == null) bossSprites = new Sprite[3];
-        int index = BossPhase - 1;
-        if (bossSprites[index] == null) bossSprites[index] = CreateBossSprite(index);
-        bossBody.sprite = bossSprites[index];
-        shownPhase = BossPhase;
+        if (shownPhase != BossPhase)
+        {
+            int index = BossPhase - 1;
+            if (bossBody != null && bossPhaseSprites.Length > index && bossPhaseSprites[index] != null)
+                bossBody.sprite = bossPhaseSprites[index];
+            if (bossPhaseEmissives.Length > index)
+                characterVisual?.SetEmissive(bossPhaseEmissives[index]);
+            shownPhase = BossPhase;
+        }
+        GameEvents.RaiseBossHealthChanged(Health.CurrentHP, Health.MaxHP, BossPhase);
     }
 
-    // Same palette, rounded shapes and one-pixel outline as PixelArt.Brute().
-    private Sprite CreateBossSprite(int phase)
+    protected override void OnEnable()
     {
-        const int n = 48;
-        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
-        tex.name = "Overseer Phase " + (phase + 1);
-        tex.filterMode = FilterMode.Point;
-        tex.wrapMode = TextureWrapMode.Clamp;
-        Color32[] p = new Color32[n * n];
-        Color32 ink = new Color32(20, 18, 32, 255);
-        Color32 maroon = new Color32(96, 38, 56, 255);
-        Color32 maroonLight = new Color32(140, 58, 76, 255);
-        Color32 maroonDark = new Color32(62, 24, 38, 255);
-        Color32 grey = new Color32(100, 106, 122, 255);
-        Color32 greyDark = new Color32(58, 62, 76, 255);
-        Color32 greyLight = new Color32(150, 158, 176, 255);
-        Color32 gold = new Color32(255, 208, 64, 255);
-        Color32 core = phase == 0 ? new Color32(80, 230, 255, 255)
-            : phase == 1 ? new Color32(255, 140, 40, 255) : new Color32(232, 60, 70, 255);
-        void Set(int x, int y, Color32 c)
-        {
-            if (x >= 0 && x < n && y >= 0 && y < n) p[y * n + x] = c;
-        }
-        void Rect(int x, int y, int w, int h, Color32 c)
-        {
-            for (int iy = y; iy < y + h; iy++)
-            for (int ix = x; ix < x + w; ix++) Set(ix, iy, c);
-        }
-        void Ellipse(float x, float y, float rx, float ry, Color32 c)
-        {
-            for (int iy = 0; iy < n; iy++)
-            for (int ix = 0; ix < n; ix++)
-            {
-                float dx = (ix - x) / rx, dy = (iy - y) / ry;
-                if (dx * dx + dy * dy <= 1f) Set(ix, iy, c);
-            }
-        }
-        Rect(14, 2, 9, 11, maroonDark); Rect(26, 2, 9, 11, maroonDark);
-        Rect(13, 2, 11, 3, greyDark); Rect(25, 2, 11, 3, greyDark);
-        Rect(6, 12, 7, 15, maroon); Rect(36, 12, 7, 15, maroon);
-        Ellipse(9, 10, 5, 4, greyDark); Ellipse(39, 10, 5, 4, greyDark);
-        Ellipse(24, 20, 14, 12, maroon);
-        Ellipse(26, 21, 10, 8, maroonLight);
-        Rect(13, 12, 23, 3, greyDark);
-        for (int x = 15; x < 35; x += 4) Rect(x, 13, 2, 1, grey);
-        Ellipse(11, 28, 7, 5, greyDark); Ellipse(38, 28, 7, 5, greyDark);
-        Ellipse(11, 29, 6, 4, grey); Ellipse(38, 29, 6, 4, grey);
-        Rect(7, 30, 7, 1, greyLight); Rect(34, 30, 7, 1, greyLight);
-        for (int x = 7; x < 15; x += 3) { Set(x, 27, gold); Set(x + 1, 28, gold); }
-        for (int x = 34; x < 42; x += 3) { Set(x, 27, gold); Set(x + 1, 28, gold); }
-        Ellipse(26, 34, 6, 5, maroonDark);
-        Rect(24, 35, 7, 2, greyDark); Rect(27, 35, 3, 1, core);
-        Ellipse(26, 22, 5, 5, ink); Ellipse(26, 22, 3, 3, core);
-        Rect(26, 23, 2, 1, new Color32(255, 240, 210, 255));
-        Rect(5, 15, 4, 7, greyDark); Rect(40, 15, 4, 7, greyDark);
-        Rect(6, 16, 2, 2, core); Rect(41, 16, 2, 2, core);
-        if (phase >= 1) { Rect(15, 24, 3, 1, ink); Rect(17, 22, 1, 3, ink); Rect(37, 29, 4, 2, maroonDark); }
-        if (phase >= 2) { Rect(31, 19, 3, 5, ink); Rect(32, 20, 1, 3, core); Rect(8, 29, 4, 2, maroonDark); Set(16, 27, gold); }
-        Color32[] source = (Color32[])p.Clone();
-        for (int y = 1; y < n - 1; y++)
-        for (int x = 1; x < n - 1; x++)
-            if (source[y*n+x].a == 0 && (source[y*n+x-1].a != 0 || source[y*n+x+1].a != 0 ||
-                source[(y-1)*n+x].a != 0 || source[(y+1)*n+x].a != 0)) Set(x,y,ink);
-        tex.SetPixels32(p); tex.Apply();
-        float ppu = n / Mathf.Max(0.01f, originalBodySprite.bounds.size.x);
-        Vector2 pivot = originalBodySprite.pivot / originalBodySprite.rect.size;
-        return Sprite.Create(tex, new Rect(0, 0, n, n), pivot, ppu);
+        base.OnEnable();
+        Health.Damaged += OnBossDamaged;
+    }
+
+    protected override void OnDisable()
+    {
+        Health.Damaged -= OnBossDamaged;
+        if (isBoss) GameEvents.RaiseBossHealthChanged(0, 0, 0);
+        base.OnDisable();
+    }
+
+    private void OnBossDamaged(DamageInfo info)
+    {
+        if (!isBoss) return;
+        UpdateBossArt();
+        // The killing blow already awards charge through the enemy-killed event.
+        if (!Health.IsDead && info.source != null && info.source.TryGetComponent<Blade>(out var blade))
+            blade.ChargeOwnerForBossHit();
     }
 
     private Vector2 LaserOrigin
@@ -245,6 +224,8 @@ public class BruteAI : EnemyBase
                 return transform.TransformPoint(laserOriginOffset);
             Sprite sprite = bossBody.sprite;
             Vector2 pixel = (new Vector2(0.5f, 0.5f) + laserOriginOffset) * sprite.rect.size;
+            int phase = BossPhase - 1;
+            if (phase < phaseEyeOffsets.Length) pixel += phaseEyeOffsets[phase] * sprite.rect.size;
             Vector2 local = (pixel - sprite.pivot) / sprite.pixelsPerUnit;
             if (bossBody.flipX) local.x = -local.x;
             if (bossBody.flipY) local.y = -local.y;
@@ -286,7 +267,7 @@ public class BruteAI : EnemyBase
         GameObject go = new GameObject(label);
         go.transform.SetParent(transform, false);
         LineRenderer line = go.AddComponent<LineRenderer>();
-        line.sharedMaterial = warningMaterial;
+        line.sharedMaterial = beamMaterial;
         line.useWorldSpace = true;
         line.positionCount = 2;
         line.sortingOrder = order;
@@ -299,9 +280,7 @@ public class BruteAI : EnemyBase
     private bool EnsureBeamVisuals()
     {
         if (beamLine != null) return true;
-        Shader shader = Shader.Find("Sprites/Default");
-        if (shader == null) return false;
-        if (warningMaterial == null) warningMaterial = new Material(shader);
+        if (beamMaterial == null) return false;
         beamGlow = CreateBeamLayer("Overseer Laser Halo", 104);
         beamLine = CreateBeamLayer("Overseer Laser Body", 106);
         beamCore = CreateBeamLayer("Overseer Laser Core", 108);
@@ -325,9 +304,7 @@ public class BruteAI : EnemyBase
             sweepTriangles[i * 3 + 2] = i + 2;
         }
         filter.sharedMesh = sweepMesh;
-        sweepMaterial = new Material(shader);
-        sweepMaterial.mainTexture = Texture2D.whiteTexture;
-        sweepRenderer.sharedMaterial = sweepMaterial;
+        sweepRenderer.sharedMaterial = beamMaterial;
         sweepRenderer.sortingOrder = 103;
         sweepRenderer.enabled = false;
         return true;
@@ -336,10 +313,7 @@ public class BruteAI : EnemyBase
     private bool EnsureLaserMeshes()
     {
         if (laserMeshes[0] != null) return true;
-        Shader shader = Shader.Find("Sprites/Default");
-        if (shader == null) return false;
-        laserMeshMaterial = new Material(shader);
-        laserMeshMaterial.mainTexture = Texture2D.whiteTexture;
+        if (beamMaterial == null) return false;
         for (int i = 0; i < LaserStrips; i++)
         {
             int v = i * 4, t = i * 6;
@@ -359,7 +333,7 @@ public class BruteAI : EnemyBase
             mesh.MarkDynamic();
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer renderer = go.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = laserMeshMaterial;
+            renderer.sharedMaterial = beamMaterial;
             renderer.sortingOrder = 104 + i * 2;
             renderer.enabled = false;
             laserMeshes[i] = mesh;
@@ -448,94 +422,66 @@ public class BruteAI : EnemyBase
         return distance;
     }
 
-    private Sprite CreateChargeDecal(bool landing)
+    private static Sprite CreateLandingReticle(int width, int height)
     {
-        int n = landing ? 64 : 32;
-        Texture2D tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
-        tex.name = landing ? "Overseer Landing Reticle" : "Overseer Hazard Arrow";
-        tex.filterMode = FilterMode.Point;
-        tex.wrapMode = TextureWrapMode.Clamp;
-        Color32[] pixels = new Color32[n * n];
-        for (int y = 0; y < n; y++)
-        for (int x = 0; x < n; x++)
+        var tex = new Texture2D(width, height, TextureFormat.RGBA32, false)
         {
-            float u = (x + 0.5f) / n * 2f - 1f;
-            float v = (y + 0.5f) / n * 2f - 1f;
-            float absY = Mathf.Abs(v);
-            Color32 c = new Color32(0, 0, 0, 0);
-            if (landing)
-            {
-                float r = new Vector2(u, v).magnitude;
-                float angle = Mathf.Atan2(v, u) * Mathf.Rad2Deg;
-                float sector = Mathf.Abs(Mathf.Repeat(angle + 45f, 90f) - 45f);
-                // Subtle solid footprint and four heavy, segmented locking brackets.
-                if (r < 0.86f) c = new Color32(255, 255, 255, 24);
-                if (r >= 0.76f && r <= 0.92f && sector > 13f)
-                    c = new Color32(255, 255, 255, 225);
-                if (r >= 0.52f && r <= 0.57f && sector < 12f)
-                    c = new Color32(255, 255, 255, 150);
-                // Center diamond instead of a large crossed-out circle.
-                float diamond = Mathf.Abs(u) + absY;
-                if (diamond < 0.16f) c = new Color32(255, 255, 255, 245);
-                else if (diamond < 0.25f) c = new Color32(255, 255, 255, 90);
-            }
-            else
-            {
-                // Filled forward-pointing chevron, with a shaded trailing edge.
-                float front = 0.85f - absY * 1.15f;
-                if (absY < 0.82f && u <= front && u >= front - 0.48f)
-                {
-                    byte alpha = (byte)(u > front - 0.17f ? 255 : 185);
-                    c = new Color32(255, 255, 255, alpha);
-                }
-            }
-            pixels[y * n + x] = c;
+            name = "Overseer Landing Reticle",
+            filterMode = FilterMode.Point,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        var pixels = new Color32[width * height];
+        for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++)
+        {
+            float u = (x + 0.5f) * 2f / width - 1f;
+            float v = (y + 0.5f) * 2f / height - 1f;
+            float r = Mathf.Sqrt(u * u + v * v);
+            float angle = Mathf.Atan2(v, u) * Mathf.Rad2Deg;
+            float sector = Mathf.Abs(Mathf.Repeat(angle + 45f, 90f) - 45f);
+            int alpha = r < 0.86f ? 24 : 0;
+            if (r >= 0.76f && r <= 0.92f && sector > 13f) alpha = 225;
+            if (r >= 0.52f && r <= 0.57f && sector < 12f) alpha = 150;
+            float diamond = Mathf.Abs(u) + Mathf.Abs(v);
+            if (diamond < 0.16f) alpha = 245;
+            else if (diamond < 0.25f) alpha = 90;
+            pixels[y * width + x] = new Color32(255, 255, 255, (byte)alpha);
         }
         tex.SetPixels32(pixels);
-        tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), n);
-    }
-
-    private SpriteRenderer CreateChargeDecalRenderer(string label, Sprite sprite, int order)
-    {
-        GameObject go = new GameObject(label);
-        go.transform.SetParent(transform, false);
-        SpriteRenderer renderer = go.AddComponent<SpriteRenderer>();
-        renderer.sprite = sprite;
-        renderer.sortingOrder = order;
-        renderer.enabled = false;
-        return renderer;
-    }
-
-    private void PlaceChargeDecal(SpriteRenderer renderer, Vector2 position, Vector2 size, float angle, Color color)
-    {
-        renderer.transform.position = new Vector3(position.x, position.y, transform.position.z);
-        renderer.transform.rotation = Quaternion.Euler(0f, 0f, angle);
-        Vector3 scale = transform.lossyScale;
-        renderer.transform.localScale = new Vector3(size.x / Mathf.Max(0.001f, Mathf.Abs(scale.x)),
-            size.y / Mathf.Max(0.001f, Mathf.Abs(scale.y)), 1f);
-        renderer.color = color;
-        renderer.enabled = true;
+        tex.Apply(false, true);
+        return Sprite.Create(tex, new Rect(0, 0, width, height), new Vector2(0.5f, 0.5f), 48f,
+            0, SpriteMeshType.FullRect);
     }
 
     private void DrawChargeLanding(Vector2 destination, Collider2D collider, float progress)
     {
-        if (chargeLandingMarker == null)
-        {
-            chargeLandingSprite = CreateChargeDecal(true);
-            chargeLandingMarker = CreateChargeDecalRenderer("Overseer Landing Lock", chargeLandingSprite, 109);
-        }
         Vector2 center = destination;
-        Vector2 extents = new Vector2(0.65f, 0.8f);
+        Vector2 size = new Vector2(1.3f, 1.6f);
         if (collider != null)
         {
             center += (Vector2)collider.bounds.center - Body.position;
-            extents = (Vector2)collider.bounds.extents;
+            size = collider.bounds.size;
         }
-        Vector2 size = new Vector2(Mathf.Max(0.3f, extents.x * 2f), Mathf.Max(0.3f, extents.y * 2f));
+        int width = Mathf.Max(14, Mathf.RoundToInt(size.x * 48f));
+        int height = Mathf.Max(14, Mathf.RoundToInt(size.y * 48f));
+        if (chargeLandingMarker == null)
+        {
+            var marker = new GameObject("Overseer Landing Lock");
+            marker.transform.SetParent(transform, false);
+            chargeLandingMarker = marker.AddComponent<SpriteRenderer>();
+            chargeLandingMarker.sortingOrder = 109;
+        }
+        if (chargeLandingSprite == null || chargeLandingSprite.rect.size != new Vector2(width, height))
+        {
+            if (chargeLandingSprite != null) { Destroy(chargeLandingSprite.texture); Destroy(chargeLandingSprite); }
+            chargeLandingSprite = CreateLandingReticle(width, height);
+            chargeLandingMarker.sprite = chargeLandingSprite;
+        }
+        chargeLandingMarker.transform.position = new Vector3(center.x, center.y, transform.position.z);
         Color color = chargeWarningColor;
         color.a = 0.28f + 0.16f * progress;
-        PlaceChargeDecal(chargeLandingMarker, center, size, 0f, color);
+        chargeLandingMarker.color = color;
+        chargeLandingMarker.enabled = true;
     }
 
     private void DrawChargeWarning()
@@ -749,6 +695,7 @@ public class BruteAI : EnemyBase
 
     private Vector2 AimAtPlayer()
     {
+        if (Target.IsHovering) return lockedAim;
         Vector2 delta = (Vector2)Target.transform.position - Body.position;
         return delta.sqrMagnitude > 0.0001f ? delta.normalized : Vector2.right;
     }
@@ -835,7 +782,7 @@ public class BruteAI : EnemyBase
             });
         if (--comboRemaining > 0)
         {
-            bombardCenter = Target.transform.position;
+            if (!Target.IsHovering) bombardCenter = Target.transform.position;
             phaseUntil = Time.time + 0.8f;
             AudioManager.Instance?.PlaySfx(SfxId.BossTargetLock, 0f);
         }
@@ -851,13 +798,11 @@ public class BruteAI : EnemyBase
         }
         if (warningRing == null)
         {
-            Shader shader = Shader.Find("Sprites/Default");
-            if (shader == null) return;
+            if (beamMaterial == null) return;
             GameObject go = new GameObject("Overseer Attack Warning");
             go.transform.SetParent(transform, false);
             warningRing = go.AddComponent<LineRenderer>();
-            if (warningMaterial == null) warningMaterial = new Material(shader);
-            warningRing.sharedMaterial = warningMaterial;
+            warningRing.sharedMaterial = beamMaterial;
             warningRing.useWorldSpace = true;
             warningRing.loop = true;
             warningRing.positionCount = 64;
@@ -898,20 +843,14 @@ public class BruteAI : EnemyBase
 
     private void OnDestroy()
     {
-        if (warningMaterial != null) Destroy(warningMaterial);
-        if (sweepMaterial != null) Destroy(sweepMaterial);
         if (sweepMesh != null) Destroy(sweepMesh);
-        if (laserMeshMaterial != null) Destroy(laserMeshMaterial);
         if (chargeLandingSprite != null) { Destroy(chargeLandingSprite.texture); Destroy(chargeLandingSprite); }
         foreach (Mesh mesh in laserMeshes)
             if (mesh != null) Destroy(mesh);
-        if (bossSprites != null) foreach (Sprite sprite in bossSprites)
-            if (sprite != null) { Destroy(sprite.texture); Destroy(sprite); }
     }
 
     protected override void FixedUpdate()
     {
-        if (isBoss) UpdateBossArt();
         if (IsRooted && state != BruteState.Pursue && state != BruteState.Recover)
         {
             SetWarning(false);
@@ -941,6 +880,7 @@ public class BruteAI : EnemyBase
         switch (state)
         {
             case BruteState.Pursue:
+                if (Target.IsHovering) { StopMotion(); break; }
                 Vector2 toPlayer = (Vector2)Target.transform.position - Body.position;
                 if (isBoss && Time.time >= nextChargeAt && toPlayer.magnitude <= bossAttackRange)
                     BeginBossAttack(toPlayer);
@@ -1082,7 +1022,7 @@ public class BruteAI : EnemyBase
         recoveryDuration = Mathf.Max(0f, recoveryDuration);
         chargeCooldown = Mathf.Max(0f, chargeCooldown);
         bossMaxHP = Mathf.Max(1, bossMaxHP);
-        bossScale = Mathf.Max(0.5f, bossScale);
+        bossColliderMultiplier = Mathf.Max(0.5f, bossColliderMultiplier);
         bossRecovery = Mathf.Max(0.2f, bossRecovery);
         bossAttackRange = Mathf.Max(1f, bossAttackRange);
         bossChargeSpeed = Mathf.Max(1f, bossChargeSpeed);

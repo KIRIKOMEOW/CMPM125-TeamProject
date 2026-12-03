@@ -1,0 +1,17 @@
+[
+  {
+    "trial": 1,
+    "reference": "kestrel_idle.png",
+    "prompt": "Use case: identity-preserve. Image 1 is the exact approved 48-by-48 sprite and frame zero. Build a single horizontal strip of FOUR equal sized frame cells, all right-facing and on a SOLID PURE MAGENTA #FF00FF key background. Exact same pixel silhouette, haircut, face, navy jacket, boots and hand torch in same right-facing position, identical original scale across all frames. Use hard native pixels as in the reference. Produce four idle breathing poses: frame 1 exactly copy the reference, frame 2 shoulders rise one pixel and the scarf tip lifts slightly, frame 3 hold breath and sway the ponytail by one pixel, frame 4 relax shoulders and let the scarf settle. Center each body in its cell; align boot soles on a common bottom baseline. No lettering, dividing lines, ground or shadows. Aim for a literal edit of the source sprite retaining 95 percent of its pixel clusters, not a reinterpretation."
+  },
+  {
+    "trial": 2,
+    "reference": "idle10x.png",
+    "prompt": "Use case: precise-object-edit. Input is our ORIGINAL idle sprite enlarged with nearest-neighbour for visibility. Build ONE horizontal four-frame sprite strip on solid magenta #FF00FF, centered in four equal width cells; all stand facing right. Treat the input as a locked pixel grid: physically copy the face, black/navy ponytail, proportions, arm with torch, legs and boots from the input, align the 48×48 logical pixel grid. Frame 1 exact source; frame 2 breathe in, tip of scarf one pixel up; frame 3 lift chest one pixel, keep face and hair pattern absolutely identical; frame 4 return to base, only scarf end two pixels lower. Preserve the exact silhouette of the head and the narrow body. Boot soles on the same baseline. Render simple large square clusters of the same flat colors. Zero additional detail, no text, captions or borders."
+  },
+  {
+    "trial": 3,
+    "reference": "reference-strip.png",
+    "prompt": "Precise pixel edit of this single horizontal four-cell strip. Image 1 is the actual four frame canvas; each cell contains the approved frame at a tenfold pixel zoom. Retain exactly the entire four-cell composition with pure solid magenta #FF00FF behind it and exact square source colors. Modify ONLY the leftmost eight pixels of orange scarf and the tips of the ponytail in cells 2, 3 and 4. Cell 1 untouched. Cell 2 scarf lifts one native pixel and edges of ponytail follow. Cell 3 scarf lifts two native pixels and chest rises one. Cell 4 scarf tip settles one pixel below original. The four faces, feet, boots, helmet contours, eyes, body dimensions and lit torch of the right-facing original must be pixel-identical across the cells. No words, no outer border. Output a complete one-row strip suitable for slicing evenly."
+  }
+]

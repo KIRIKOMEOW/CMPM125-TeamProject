@@ -23,6 +23,28 @@ public static class CombatSfx
         return data;
     }
 
+    public static float[] HoverCue(bool release)
+    {
+        double duration = release ? 0.34 : 0.27;
+        var samples = new float[(int)(Rate * duration)];
+        var noise = new Random(release ? 77 : 61);
+        double filteredAir = 0, phase = 0;
+        for (int i = 0; i < samples.Length; i++)
+        {
+            double t = (double)i / Rate;
+            double u = t / duration;
+            double white = noise.NextDouble() * 2 - 1;
+            filteredAir += (0.12 + u * 0.18) * (white - filteredAir);
+            double frequency = release ? 1550 * Math.Exp(-5 * u) + 330 : 210 + 880 * u * u;
+            phase += Tau * frequency / Rate;
+            double feather = release ? 0.32 + 0.68 * Math.Pow(Math.Cos(Tau * 10 * u), 4) : 0.6 + 0.4 * u;
+            double envelope = Math.Sin(Math.PI * Math.Pow(u, release ? 0.45 : 0.9));
+            samples[i] = (float)((0.16 * Math.Sin(phase) + 0.6 * filteredAir) * feather * envelope
+                * Edge(i, samples.Length, 0.004, 0.025));
+        }
+        return samples;
+    }
+
     public static float[] BossCue(SfxId id)
     {
         double seconds, startHz, endHz, decay, modulation;

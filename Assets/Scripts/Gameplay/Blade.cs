@@ -28,6 +28,9 @@ public class Blade : MonoBehaviour, IPoolable
     private FlightState state;
     private Vector2 direction;
     private float distanceTravelled;
+    private float currentRange;
+    private bool isHoverFeather;
+    public Vector2 FlightDirection => direction;
     private int damage;
     private float knockback;
     private Rigidbody2D stuckBody;
@@ -81,11 +84,14 @@ public class Blade : MonoBehaviour, IPoolable
         body.angularVelocity = 0f;
     }
 
-    internal void Launch(PlayerController player, Vector2 aim, int hitDamage, float hitKnockback)
+    internal void Launch(PlayerController player, Vector2 aim, int hitDamage, float hitKnockback,
+        float? range = null, bool fromHover = false)
     {
         owner = player;
+        isHoverFeather = fromHover;
         ownerPickupCollider = player.GetComponent<Collider2D>();
         direction = aim.sqrMagnitude > 0f ? aim.normalized : Vector2.right;
+        currentRange = range.HasValue ? Mathf.Max(0f, range.Value) : flightRange;
         damage = hitDamage;
         knockback = hitKnockback;
         distanceTravelled = 0f;
@@ -97,6 +103,11 @@ public class Blade : MonoBehaviour, IPoolable
         body.rotation = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         state = FlightState.Outbound;
         ClampMuzzleToWall();
+    }
+
+    internal void ChargeOwnerForBossHit()
+    {
+        if (!isHoverFeather && owner != null) owner.AddUltCharge(1);
     }
 
     private void ClampMuzzleToWall()
@@ -151,7 +162,7 @@ public class Blade : MonoBehaviour, IPoolable
 
     private void TryGroundPickup()
     {
-        if (owner == null || owner.Health == null || owner.Health.IsDead) return;
+        if (owner == null || owner.Health == null || owner.Health.IsDead || owner.IsHovering) return;
         Vector2 bladePosition = transform.position;
         Vector2 ownerPosition = owner.transform.position;
         Vector2 closest = ownerPickupCollider != null && ownerPickupCollider.enabled
@@ -209,7 +220,7 @@ public class Blade : MonoBehaviour, IPoolable
         }
         else
         {
-            travel = Mathf.Min(flightSpeed * Time.fixedDeltaTime, Mathf.Max(0f, flightRange - distanceTravelled));
+            travel = Mathf.Min(flightSpeed * Time.fixedDeltaTime, Mathf.Max(0f, currentRange - distanceTravelled));
         }
 
         float permittedTravel = Sweep(origin, direction, travel, returning, out Collider2D blockingCollider);
@@ -224,7 +235,7 @@ public class Blade : MonoBehaviour, IPoolable
         else
         {
             distanceTravelled += permittedTravel;
-            if (blockingCollider != null || distanceTravelled >= flightRange - 0.001f)
+            if (blockingCollider != null || distanceTravelled >= currentRange - 0.001f)
                 RestAt(destination, blockingCollider);
             else
                 body.MovePosition(destination);

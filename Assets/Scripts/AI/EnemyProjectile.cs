@@ -124,6 +124,7 @@ public class EnemyProjectile : MonoBehaviour, IPoolable
             PlayerController player = other.GetComponent<PlayerController>();
             if (player == null && other.attachedRigidbody != null)
                 player = other.attachedRigidbody.GetComponent<PlayerController>();
+            if (player != null && player.IsHovering) continue;
             bool blocks = player == null && !other.isTrigger && (blockingLayers.value & (1 << other.gameObject.layer)) != 0;
             bool damagesPlayer = player != null && (hitLayers.value & (1 << other.gameObject.layer)) != 0;
             if ((!blocks && !damagesPlayer) || hit.distance > closestDistance)

@@ -12,7 +12,6 @@ public class PixelVfx : MonoBehaviour
         public float life;
         public float maxLife;
         public Color color;
-        public float size;
         public float spin;
     }
 
@@ -23,7 +22,8 @@ public class PixelVfx : MonoBehaviour
     }
 
     private readonly List<Blast> blasts = new List<Blast>();
-    private Sprite flashSprite, ringSprite, smokeSprite, scorchSprite;
+    private readonly Stack<Blast> unusedBlasts = new Stack<Blast>();
+    private readonly Dictionary<int, Sprite> blastFrames = new Dictionary<int, Sprite>();
 
     [SerializeField] private Sprite pixelSprite;
     [SerializeField] private int poolSize = 160;
@@ -39,10 +39,6 @@ public class PixelVfx : MonoBehaviour
 
     private void Awake()
     {
-        flashSprite = MakeBlastSprite(0);
-        ringSprite = MakeBlastSprite(1);
-        smokeSprite = MakeBlastSprite(2);
-        scorchSprite = MakeBlastSprite(3);
         for (int i = 0; i < poolSize; i++)
         {
             GameObject go = new GameObject("Pixel");
@@ -88,13 +84,16 @@ public class PixelVfx : MonoBehaviour
             blasts.RemoveAt(0);
         }
 
-        Blast b = new Blast
+        Blast b = unusedBlasts.Count > 0 ? unusedBlasts.Pop() : new Blast
         {
-            flash = MakeLayer("Explosion Flash", flashSprite, position, 112),
-            ring = MakeLayer("Explosion Shockwave", ringSprite, position, 111),
-            smoke = MakeLayer("Explosion Smoke", smokeSprite, position, 45),
-            scorch = MakeLayer("Explosion Scorch", scorchSprite, position, -85)
+            flash = MakeLayer("Explosion Flash", 112),
+            ring = MakeLayer("Explosion Shockwave", 111),
+            smoke = MakeLayer("Explosion Smoke", 45),
+            scorch = MakeLayer("Explosion Scorch", -85)
         };
+        b.age = 0f;
+        b.flash.transform.position = b.ring.transform.position =
+            b.smoke.transform.position = b.scorch.transform.position = position;
         blasts.Add(b);
         DrawBlast(b);
         Burst(position, 24, new Color(1f, 0.85f, 0.35f), 12f, 0.45f, 1.5f, 112);
@@ -102,21 +101,18 @@ public class PixelVfx : MonoBehaviour
         Burst(position, 12, new Color(0.62f, 0.20f, 0.12f), 6f, 0.8f, 2.8f, 45);
     }
 
-    private SpriteRenderer MakeLayer(string label, Sprite sprite, Vector2 position, int order)
+    private SpriteRenderer MakeLayer(string label, int order)
     {
         GameObject go = new GameObject(label);
         go.transform.SetParent(transform, false);
-        go.transform.position = position;
         SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
-        sr.sprite = sprite;
         sr.sortingOrder = order;
         return sr;
     }
 
     // Original point-filtered procedural artwork, with no asset dependencies.
-    private static Sprite MakeBlastSprite(int kind)
+    private static Sprite MakeBlastSprite(int kind, int size)
     {
-        const int size = 64;
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
         tex.name = "Barrel VFX " + kind;
         tex.filterMode = FilterMode.Point;
@@ -146,34 +142,76 @@ public class PixelVfx : MonoBehaviour
             pixels[y * size + x] = c;
         }
         tex.SetPixels32(pixels);
-        tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 32f);
+        tex.Apply(false, true);
+        return Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 48f, 0, SpriteMeshType.FullRect);
     }
 
-    private static void DrawLayer(SpriteRenderer sr, float diameter, float alpha)
+    private void DrawLayer(int kind, SpriteRenderer sr, float diameter, float alpha)
     {
-        sr.transform.localScale = Vector3.one * (diameter / 2f);
-        sr.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
         sr.enabled = alpha > 0f;
+        if (!sr.enabled) return;
+        // Each six-pixel size step is drawn once at native density and shared by all explosions.
+        int pixels = Mathf.Max(6, 6 * Mathf.RoundToInt(diameter * 8f));
+        int key = pixels * 4 + kind;
+        if (!blastFrames.TryGetValue(key, out Sprite sprite))
+        {
+            sprite = MakeBlastSprite(kind, pixels);
+            blastFrames.Add(key, sprite);
+        }
+        sr.sprite = sprite;
+        sr.color = new Color(1f, 1f, 1f, Mathf.Clamp01(alpha));
     }
 
-    private static void DrawBlast(Blast b)
+    private void DrawBlast(Blast b)
     {
         float t = b.age;
-        DrawLayer(b.flash, Mathf.Lerp(1.6f, 3.5f, Mathf.Clamp01(t / 0.18f)), 1f - t / 0.18f);
-        DrawLayer(b.ring, Mathf.Lerp(0.8f, 6f, Mathf.Clamp01(t / 0.38f)), 1f - t / 0.38f);
-        DrawLayer(b.smoke, Mathf.Lerp(1.2f, 4.5f, Mathf.Clamp01(t / 0.95f)),
+        DrawLayer(0, b.flash, Mathf.Lerp(1.6f, 3.5f, Mathf.Clamp01(t / 0.18f)), 1f - t / 0.18f);
+        DrawLayer(1, b.ring, Mathf.Lerp(0.8f, 6f, Mathf.Clamp01(t / 0.38f)), 1f - t / 0.38f);
+        DrawLayer(2, b.smoke, Mathf.Lerp(1.2f, 4.5f, Mathf.Clamp01(t / 0.95f)),
             Mathf.Clamp01(t / 0.12f) * Mathf.Clamp01(1f - t / 1.25f));
-        DrawLayer(b.scorch, 2.8f, 0.9f * Mathf.Clamp01((12f - t) / 2f));
+        DrawLayer(3, b.scorch, 2.8f, 0.9f * Mathf.Clamp01((12f - t) / 2f));
     }
 
-    private static void ReleaseBlast(Blast b)
+    private void ReleaseBlast(Blast b)
     {
-        foreach (SpriteRenderer sr in new[] { b.flash, b.ring, b.smoke, b.scorch })
-            if (sr != null) { sr.gameObject.SetActive(false); Destroy(sr.gameObject); }
+        b.flash.enabled = b.ring.enabled = b.smoke.enabled = b.scorch.enabled = false;
+        unusedBlasts.Push(b);
     }
     private void OnCoinCollected(Vector2 position, int amount) => Burst(position, 4, coinColor, 2.5f, 0.2f);
     private void OnPlayerHit(Vector2 position) => Burst(position, 10, playerHitColor, 4f, 0.3f);
+
+    public void HoverDust(Vector2 position)
+    {
+        Color color = new Color32(110, 118, 144, 255);
+        for (int i = 0; i < 16; i++)
+        {
+            float angle = i * 2f * Mathf.PI / 16f;
+            Vector2 outward = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle) * 0.42f);
+            EmitMote(position + outward * 0.22f, outward * 2.2f, color, 0.28f);
+        }
+    }
+
+    public void FeatherDown(Vector2 position, Vector2 heading)
+    {
+        Vector2 sideways = Vector2.Perpendicular(heading) * Random.Range(-0.8f, 0.8f);
+        EmitMote(position, -heading * 0.65f + sideways, new Color32(247, 173, 69, 255), 0.18f);
+    }
+
+    private void EmitMote(Vector2 position, Vector2 velocity, Color color, float life)
+    {
+        if (free.Count == 0) return;
+        Particle p = free.Pop();
+        p.velocity = velocity;
+        p.maxLife = p.life = life;
+        p.color = color;
+        p.spin = 0f;
+        p.renderer.sortingOrder = 105;
+        p.renderer.transform.SetPositionAndRotation(position, Quaternion.identity);
+        p.renderer.transform.localScale = Vector3.one;
+        p.renderer.color = color;
+        p.renderer.gameObject.SetActive(true);
+        active.Add(p);
+    }
 
     private void Burst(Vector2 position, int count, Color color, float speed, float life, float size = 1f, int order = 40)
     {
@@ -184,10 +222,10 @@ public class PixelVfx : MonoBehaviour
             p.maxLife = Random.Range(life * 0.6f, life);
             p.life = p.maxLife;
             p.color = color;
-            p.size = size * Random.Range(0.7f, 1.25f);
+            int pixelScale = Mathf.Max(1, Mathf.RoundToInt(size * Random.Range(0.7f, 1.25f)));
             p.spin = order >= 110 || order == 45 ? Random.Range(-400f, 400f) : 0f;
             p.renderer.sortingOrder = order;
-            p.renderer.transform.localScale = Vector3.one * p.size;
+            p.renderer.transform.localScale = Vector3.one * pixelScale;
             p.renderer.transform.rotation = Quaternion.identity;
             p.renderer.color = color;
             p.renderer.transform.position = position;
@@ -235,7 +273,7 @@ public class PixelVfx : MonoBehaviour
 
     private void OnDestroy()
     {
-        foreach (Sprite sprite in new[] { flashSprite, ringSprite, smokeSprite, scorchSprite })
+        foreach (Sprite sprite in blastFrames.Values)
         {
             if (sprite == null) continue;
             Destroy(sprite.texture);

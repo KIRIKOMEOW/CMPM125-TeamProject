@@ -5,11 +5,15 @@ using UnityEngine.UI;
 // Shows exactly one menu panel per GameState, wires every menu button and applies the language font.
 public class UIManager : MonoBehaviour
 {
+    public const string ProjectRepositoryUrl = "https://github.com/KIRIKOMEOW/CMPM125-TeamProject";
+    private System.Action<string> openCreditsUrl = Application.OpenURL;
+
     [Header("Panels")]
     [SerializeField] private GameObject hudPanel;
     [SerializeField] private GameObject mainMenuPanel;
     [SerializeField] private GameObject optionsPanel;
     [SerializeField] private GameObject howToPanel;
+    [SerializeField] private GameObject creditsPanel;
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private GameObject shopPanel;
     [SerializeField] private GameObject gameOverPanel;
@@ -19,6 +23,7 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Button startButton;
     [SerializeField] private Button menuHowToButton;
     [SerializeField] private Button menuOptionsButton;
+    [SerializeField] private Button menuCreditsButton;
     [SerializeField] private Button quitButton;
     [SerializeField] private Button languageButton;
     [SerializeField] private Text languageButtonText;
@@ -32,6 +37,8 @@ public class UIManager : MonoBehaviour
     [Header("Overlays")]
     [SerializeField] private Button optionsBackButton;
     [SerializeField] private Button howToCloseButton;
+    [SerializeField] private Button creditsBackButton;
+    [SerializeField] private Button creditsGithubButton;
 
     [Header("Results")]
     [SerializeField] private Button gameOverRetryButton;
@@ -43,15 +50,24 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Text[] gameOverStats = new Text[4];
     [SerializeField] private Text[] victoryStats = new Text[4];
 
+    private CanvasGroup hudVisibility;
     private int coinsEarned;
     private int enemiesKilled;
     private float runTime;
 
     private void Awake()
     {
+        if (hudPanel != null)
+        {
+            hudVisibility = hudPanel.GetComponent<CanvasGroup>() ?? hudPanel.AddComponent<CanvasGroup>();
+            hudVisibility.blocksRaycasts = false;
+            hudVisibility.interactable = false;
+            hudPanel.SetActive(true);
+        }
         Bind(startButton, () => Manager()?.StartGame());
         Bind(menuHowToButton, () => ShowOverlay(howToPanel, true));
         Bind(menuOptionsButton, () => ShowOverlay(optionsPanel, true));
+        Bind(menuCreditsButton, () => ShowOverlay(creditsPanel, true));
         Bind(quitButton, () => Manager()?.QuitGame());
         Bind(languageButton, () => Loc.Current = Loc.Current == Language.English ? Language.Chinese : Language.English);
         Bind(resumeButton, () => Manager()?.ResumeGame());
@@ -60,6 +76,8 @@ public class UIManager : MonoBehaviour
         Bind(pauseMenuButton, () => Manager()?.ReturnToMainMenu());
         Bind(optionsBackButton, () => ShowOverlay(optionsPanel, false));
         Bind(howToCloseButton, () => ShowOverlay(howToPanel, false));
+        Bind(creditsBackButton, () => ShowOverlay(creditsPanel, false));
+        Bind(creditsGithubButton, () => openCreditsUrl(ProjectRepositoryUrl));
         Bind(gameOverRetryButton, () => Manager()?.RestartGame());
         Bind(gameOverMenuButton, () => Manager()?.ReturnToMainMenu());
         Bind(victoryRetryButton, () => Manager()?.RestartGame());
@@ -100,6 +118,7 @@ public class UIManager : MonoBehaviour
         {
             if (optionsPanel != null && optionsPanel.activeSelf) ShowOverlay(optionsPanel, false);
             else if (howToPanel != null && howToPanel.activeSelf) ShowOverlay(howToPanel, false);
+            else if (creditsPanel != null && creditsPanel.activeSelf) ShowOverlay(creditsPanel, false);
         }
     }
 
@@ -107,7 +126,10 @@ public class UIManager : MonoBehaviour
     {
         SetActive(optionsPanel, false);
         SetActive(howToPanel, false);
-        SetActive(hudPanel, state == GameState.Playing || state == GameState.Paused || state == GameState.Shop);
+        SetActive(creditsPanel, false);
+        // Keep the event-driven HUD subscribed across menus and run resets.
+        if (hudVisibility != null)
+            hudVisibility.alpha = state == GameState.Playing || state == GameState.Paused || state == GameState.Shop ? 1f : 0f;
         SetActive(mainMenuPanel, state == GameState.MainMenu);
         SetActive(pausePanel, state == GameState.Paused);
         SetActive(shopPanel, state == GameState.Shop);
@@ -147,6 +169,7 @@ public class UIManager : MonoBehaviour
         GameState state = GameManager.Instance != null ? GameManager.Instance.State : GameState.MainMenu;
         SetActive(optionsPanel, show && overlay == optionsPanel);
         SetActive(howToPanel, show && overlay == howToPanel);
+        SetActive(creditsPanel, show && overlay == creditsPanel);
         SetActive(mainMenuPanel, !show && state == GameState.MainMenu);
         SetActive(pausePanel, !show && state == GameState.Paused);
     }
@@ -158,7 +181,7 @@ public class UIManager : MonoBehaviour
         foreach (Text text in GetComponentsInChildren<Text>(true))
             text.font = text.GetComponent<LanguageNameLabel>() != null ? Loc.ChineseFont : font;
         if (languageButtonText != null)
-            languageButtonText.text = Loc.Current == Language.English ? "中文" : "EN";
+            languageButtonText.text = Loc.Get("menu.switchlanguage");
         GameState state = GameManager.Instance != null ? GameManager.Instance.State : GameState.MainMenu;
         if (state == GameState.GameOver || state == GameState.Victory)
             RefreshResults();

@@ -3,7 +3,7 @@ using UnityEngine;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Rigidbody2D), typeof(Health), typeof(BladeRecall))]
-public class PlayerController : MonoBehaviour, IDamageable
+public partial class PlayerController : MonoBehaviour, IDamageable
 {
     [Header("Movement")]
     [SerializeField] private float moveSpeed = 6f;
@@ -70,6 +70,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         body = GetComponent<Rigidbody2D>();
         Health = GetComponent<Health>();
         recall = GetComponent<BladeRecall>();
+        visual = GetComponent<CharacterVisual>();
         spawnPosition = transform.position;
         startingMaxHP = Health.MaxHP;
         startingMoveSpeed = moveSpeed;
@@ -89,6 +90,10 @@ public class PlayerController : MonoBehaviour, IDamageable
     private void OnEnable()
     {
         Health.Damaged += OnDamaged;
+        Health.Died += EndHover;
+        GameEvents.EnemyKilled += ChargeFromKill;
+        GameEvents.WaveCleared += OnHoverWaveCleared;
+        GameEvents.RunReset += ResetHover;
         GameEvents.GameStateChanged += OnGameStateChanged;
         GameEvents.RunReset += ResetUpgrades;
         waitForMouseRelease = true;
@@ -98,6 +103,11 @@ public class PlayerController : MonoBehaviour, IDamageable
     private void OnDisable()
     {
         Health.Damaged -= OnDamaged;
+        Health.Died -= EndHover;
+        GameEvents.EnemyKilled -= ChargeFromKill;
+        GameEvents.WaveCleared -= OnHoverWaveCleared;
+        GameEvents.RunReset -= ResetHover;
+        EndHover();
         GameEvents.GameStateChanged -= OnGameStateChanged;
         GameEvents.RunReset -= ResetUpgrades;
         moveInput = Vector2.zero;
@@ -114,6 +124,13 @@ public class PlayerController : MonoBehaviour, IDamageable
         moveInput = Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
         UpdateAim();
         throwRemaining = Mathf.Max(0f, throwRemaining - Time.deltaTime);
+        if (Input.GetKeyDown(KeyCode.R)) TryHover();
+        if (IsHovering)
+        {
+            if (hasSpeedParameter) animator.SetFloat("Speed", 0f);
+            TickHover(Time.deltaTime);
+            return;
+        }
         HandleAttackInput(Input.GetMouseButton(0), Input.GetMouseButton(1));
         if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Space)) recall.TryRecall();
         if (hasSpeedParameter) animator.SetFloat("Speed", moveInput.magnitude);
@@ -121,6 +138,12 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void OnGameStateChanged(GameState state)
     {
+        if (IsHovering)
+        {
+            if (state == GameState.Paused) RestoreHoverCollision();
+            else if (state == GameState.Playing) ExcludeEnemyCollision();
+            else EndHover();
+        }
         if (state == GameState.Playing)
         {
             waitForMouseRelease = true;
@@ -201,7 +224,12 @@ public class PlayerController : MonoBehaviour, IDamageable
         Ray mouseRay = aimCamera.ScreenPointToRay(Input.mousePosition);
         Plane aimPlane = new Plane(Vector3.forward, new Vector3(0f, 0f, transform.position.z));
         if (!aimPlane.Raycast(mouseRay, out float distance)) return;
-        Vector2 direction = (Vector2)mouseRay.GetPoint(distance) - body.position;
+        AimAt(mouseRay.GetPoint(distance));
+    }
+
+    internal void AimAt(Vector2 worldPoint)
+    {
+        Vector2 direction = worldPoint - body.position;
         if (direction.sqrMagnitude < 0.0001f) return;
         AimDirection = direction.normalized;
         if (bodySprite != null) bodySprite.flipX = AimDirection.x < 0f;
@@ -279,7 +307,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private bool CanThrow(int count)
     {
-        return IsPlaying && !Health.IsDead && BladesInHand >= count && throwRemaining <= 0f
+        return IsPlaying && !Health.IsDead && !IsHovering && BladesInHand >= count && throwRemaining <= 0f
             && bladePrefab != null && PoolManager.Instance != null;
     }
 
@@ -291,7 +319,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void TakeDamage(DamageInfo info)
     {
-        if (!IsPlaying) return;
+        if (!IsPlaying || IsHovering) return;
         Health.ApplyDamage(info);
     }
 
@@ -303,7 +331,7 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public void ApplyKnockback(Vector2 impulse)
     {
-        if (impulse.sqrMagnitude <= 0f || body == null) return;
+        if (IsHovering || impulse.sqrMagnitude <= 0f || body == null) return;
         body.linearVelocity = Vector2.zero;
         body.AddForce(impulse, ForceMode2D.Impulse);
         knockbackRemaining = knockbackDuration;
@@ -385,6 +413,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         GameEvents.RaisePlayerHealthChanged(Health.CurrentHP, Health.MaxHP);
         GameEvents.RaiseBladesChanged(BladesInHand, maxBlades);
         recall.PublishStatus();
+        GameEvents.RaiseUltChargeChanged(UltCharge, maxUltCharge);
     }
 
     private void CacheAnimatorParameters()

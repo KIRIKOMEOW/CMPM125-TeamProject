@@ -1,0 +1,134 @@
+{
+  "floor": [
+    96,
+    96
+  ],
+  "storage_floor": [
+    96,
+    96
+  ],
+  "server_floor": [
+    96,
+    96
+  ],
+  "dock_floor": [
+    96,
+    96
+  ],
+  "security_floor": [
+    96,
+    96
+  ],
+  "wall_top": [
+    48,
+    48
+  ],
+  "wall_front": [
+    384,
+    97
+  ],
+  "floor_hazard": [
+    24,
+    24
+  ],
+  "floor_arrow": [
+    38,
+    58
+  ],
+  "parking_outline": [
+    103,
+    240
+  ],
+  "tire_marks": [
+    86,
+    336
+  ],
+  "spill": [
+    96,
+    96
+  ],
+  "service_pad": [
+    288,
+    288
+  ],
+  "lane_dash": [
+    48,
+    48
+  ],
+  "crack": [
+    96,
+    48
+  ],
+  "floor_label": [
+    116,
+    38
+  ],
+  "pool_cookie": [
+    192,
+    192
+  ],
+  "label_storage_en": [
+    120,
+    24
+  ],
+  "label_storage_zh": [
+    120,
+    24
+  ],
+  "label_server_en": [
+    120,
+    24
+  ],
+  "label_server_zh": [
+    120,
+    24
+  ],
+  "label_loading_en": [
+    120,
+    24
+  ],
+  "label_loading_zh": [
+    120,
+    24
+  ],
+  "label_security_en": [
+    120,
+    24
+  ],
+  "label_security_zh": [
+    120,
+    24
+  ],
+  "label_exit_en": [
+    38,
+    24
+  ],
+  "label_exit_zh": [
+    38,
+    24
+  ],
+  "aim": [
+    9,
+    9
+  ],
+  "marker": [
+    24,
+    24
+  ],
+  "pixel": [
+    3,
+    3
+  ],
+  "contact_shadow": [
+    6,
+    6
+  ],
+  "shadow": [
+    36,
+    12
+  ],
+  "shadow_big": [
+    60,
+    18
+  ]
+}

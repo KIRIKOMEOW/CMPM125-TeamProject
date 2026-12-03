@@ -11,20 +11,20 @@ Nov 3, 2026 · Futaba
 | Item | Detail |
 | --- | --- |
 | Course | CMPM 125, Module 1: Gameplay Project (200 pts) |
-| Team | Solo developer |
+| Final project team | Zhizhuo Xu (gameplay, audio and art) and Weichen Sun (boss battles and environment design) |
 | Engine | Unity 6 (6000.6.4f1), 2D mode |
 | Platform | Windows build (PC, keyboard + mouse) |
 | Session length | About 8 to 12 minutes for a full run |
-| Art direction | Pixel art (32×32 characters, 16×16 tiles) with a limited dark, cold palette; a bright flashlight cone and warm blade trails carry the mood |
+| Art direction | 3/4 top-down pixel art with a fixed 32-colour palette, a warm flashlight and orange falcon-feather blades |
 | Single scene | All gameplay, menus and the shop live in one scene, as the assignment requires |
 
 ### Art style: pixel art
 
-- **Sprites:** Kestrel and enemies are 32×32 px with a 4-frame idle and a 6-frame run; tiles and props are 16×16; blades are 8×8 with a 2-frame spin.
-- **Palette:** about 16 colours. Cold blues and greys for the warehouse; warm orange only for blades, coins and hits.
-- **Unity setup:** Pixels Per Unit 32, Filter Mode Point, Compression None. Pixel Perfect Camera (2D Pixel Perfect package) at a 640×360 reference resolution, scaled up to 1920×1080.
+- Kestrel, Rusher and Guard Bot use 48×48 canvases. Brute uses 72×72 and the three Overseer phases use 120×120. A 30×10 feather faces its flight direction and switches to a 14×22 planted pose.
+- The 32-colour warehouse palette uses night blues and steel greys. Orange marks Kestrel, her feathers and sodium lights. Danger lights use red.
+- Point-filtered sprites use 48 pixels per unit. The camera targets 960×540 internally and scales exactly 2× at 1080p.
 - **Effects stay crisp:** hit flash uses a white-flash material, particles use square pixel textures, and camera shake moves in whole-pixel steps.
-- **Sources:** original sprites drawn in Aseprite or Piskel, or CC0 pixel packs credited in the build.
+- See the [art asset inventory](ART_ASSETS.md) for sprite sources and the [in-game screenshots](ArtDirection/final/) for their appearance in the game.
 
 ## Core loop and controls
 
@@ -41,6 +41,8 @@ Esc pauses the game at any point during a wave. The shop and all menus pause tim
 | Throw blade | Left mouse button |
 | Fan throw (after unlock) | Right mouse button |
 | Blade Recall | E or Space |
+| Hover (fully charged) | R |
+| Toggle flashlight | F |
 | Push crates | Walk into them |
 | Pause | Esc |
 
@@ -70,6 +72,10 @@ Esc pauses the game at any point during a wave. The shop and all menus pause tim
 - Returning blades fly straight back and deal 25 damage to every enemy they pass through.
 - An enemy hit by 3 or more returning blades is rooted for 1 s.
 - The move rewards planning: throw blades past a group, then recall them through it.
+
+### Hover
+
+Each kill charges one of six cells. Unspent charge carries between nights and clears on restart. Press R at full charge to rise 0.6 units in 0.2 seconds. Aim during the 1.5-second hover, then scatter seven feather blades across 70 degrees and land in 0.2 seconds. Enemy contact and projectiles pass through while airborne. The feathers fly six units with the current blade damage and knockback. Recall them with E after landing to use the same three-hit root as ordinary blades.
 
 ### Enemies
 

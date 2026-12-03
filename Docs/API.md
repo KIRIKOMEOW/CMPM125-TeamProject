@@ -1,6 +1,6 @@
 # Night Shift 后端 API 与配置
 
-当前范围：M1–M5。数值依据 `Docs/DesignDoc.md`；重开/回菜单行为以已批准的 `Docs/REVIEW_M1.md` 为准。代码交付与运行验证状态分别记录在 BACKEND_LOG；下文配置供前端接线使用。
+本文涵盖 M1–M6 的前端接线配置。数值见[设计文档](DesignDoc.md)。`RestartGame()` 完整重置本局后直接开始第 1 波。`ReturnToMainMenu()` 完整重置本局后进入主菜单。
 
 所有类均在全局命名空间。只使用旧 Input Manager；游戏物体不靠 Tag 识别。HUD/菜单/特效应在 `OnEnable` 订阅 `GameEvents`，在 `OnDisable` 取消订阅。
 
@@ -37,6 +37,10 @@ public enum UpgradeType { ThrowRate, Damage, MaxHP, MoveSpeed, FanThrow, Heal }
 | PlayerHit | `Action<Vector2>` position | 玩家实际接受伤害 |
 | BarrelExploded | `Action<Vector2>` position | 爆炸伤害和冲量结算后 |
 | RecallStarted | `Action` | 成功启动一轮回收 |
+| UltChargeChanged | `Action<int,int>` current, max | 每次充能变化、发动、重置及 HUD 快照 |
+| UltStateChanged | `Action<bool>` active | 起跳为 true，落地或提前中断为 false |
+| UltReleased | `Action` | 撒羽帧发出一次，提前中断时保持静默 |
+| BossHealthChanged | `Action<int,int,int>` current, max, phase | Boss 入场或受伤时发布，退场为 (0,0,0) |
 | RunReset | `Action` | 新增后端生命周期钩子：冻结世界后、归还对象池前 |
 
 进入 Play Mode 时清空静态事件，避免关闭 Domain Reload 后保留上一轮监听器。推荐保留 Unity 默认的 Scene Reload；关闭所有重载的工作流未验证。
@@ -45,7 +49,7 @@ public enum UpgradeType { ThrowRate, Damage, MaxHP, MoveSpeed, FanThrow, Heal }
 
 场景只放一个，挂在常驻启用的管理物体上。`Player` 字段拖玩家根对象；未拖时在初始化/重置阶段查找一次。`Wave Clear Delay` 默认 3 秒。不要挂在随菜单隐藏的 UI 物体上。
 
-公开属性：`static GameManager Instance`、`GameState State`、`int Coins`、`int CurrentWave`、`const int TotalWaves = 7`、`PlayerController Player`（均只读）。
+公开属性：`static GameManager Instance`、`GameState State`、`int Coins`、`int CurrentWave`、`const int TotalWaves = 7`、`PlayerController Player`、`bool IsWaveClearing`（均只读）。
 
 | 方法 | 行为 |
 | --- | --- |
@@ -62,6 +66,16 @@ public enum UpgradeType { ThrowRate, Damage, MaxHP, MoveSpeed, FanThrow, Heal }
 除 Playing 外时间倍率为 0；暂停期间波次过渡也暂停。玩家 HP 归零进入 GameOver。重置顺序为：MainMenu → RunReset → 池中对象全部归还 → 停用未池化的场景敌人 → 玩家恢复初始状态 → 清零波次、金币和 HUD 计数。RunReset 会清理刷怪计划、升级、奖励倍率、场景道具与手感状态，随后池清理待拾取物。RestartGame 完成此流程后立即开始第 1 波。
 
 场景须配置 WaveSpawner 才会自动刷怪/清波。`StartGame` 会清除手工摆放的测试敌人；正式战斗由 WaveSpawner 生成。仅手工从池中取出的敌人不会纳入当前刷怪器的清波计数。
+
+## 悬停与角色表现
+
+`PlayerController.TryHover()` 处理旧 Input Manager 的 R 键。只读属性 `UltCharge`、`MaxUltCharge` 和 `IsHovering` 描述充能及空中状态。每次击杀给一格。普通羽刃对 Boss 造成伤害也给一格，投出和回收可各计一次，击杀的一击只计一次。悬停撒出的七羽及其回收命中不触发 Boss 命中奖励。充能上限六格，买东西与换夜保留，`RunReset` 清零。开始条件为存活、充满、Playing、当前波仍在战斗、当前未发动。
+
+起跳 0.2 秒，上升 0.6 单位，悬停 1.5 秒，撒羽后用 0.2 秒落地。以上时长和共七根、70°、六单位射程等参数在玩家 Inspector 的 Hover 组可调。起跳到落地全程可用方向键或 WASD 按当前移速移动、转向和停下，同时用鼠标独立瞄准。七根羽刃从撒羽时的玩家位置沿当时的准星方向飞出，使用现有伤害和击退。普通投掷和回收在落地后恢复。暂停会冻结计时，恢复后继续。波次结束、死亡、重置与退出战斗会立即结束悬停并还原碰撞层掩码。敌弹继续飞过。
+
+羽刃共用原池。`Blade.Launch` 的可选参数 `range` 覆盖本次射程，`fromHover` 标记本次发射是否来自大招。返程按同一 `BladeRecall` 齐射累计定身命中。拾回数量封顶于 `MaxBlades`。请为正式场景的 Blade 条目预热至少 12 根。
+
+`CharacterVisual.SetHeightOffset(float worldHeight, float shadowScale)` 控制空中姿势的高度和地面阴影。行走起伏只在地面生效。角色的 Emissive Renderer 子精灵使用 Unlit 材质，自动跟随身体朝向。`BruteAI` 接受三阶段的身体及发光图，以及构建可引用的 Beam Material。Boss 保持原有物理尺寸。
 
 ## PoolManager / IPoolable
 
@@ -118,7 +132,7 @@ Health 公开只读属性：`CurrentHP`、`MaxHP`、`IsDead`、`IsInvulnerable`�
 
 每次状态切回 Playing 都分别等待左右键释放，再接受下一次按住投掷，防止菜单点击误投刃。显式调用 `TryThrow()` / `TryFanThrow()` 不经过鼠标输入门控，供游戏逻辑/测试使用。解锁后左右同时按住，右键优先且本帧不再左键出刃，缺少 3 把时也不会偷偷改为单发。
 
-公开只读属性：`Health Health`、`int BladesInHand`、`int MaxBlades`、`Vector2 AimDirection`。公开方法：`bool TryThrow()`（状态/数量/间隔/引用允许时投掷）、`TakeDamage(DamageInfo info)`、`ResetForNewRun()`（归还自身刃、恢复 Awake 记录的位置/初始 HP 与刃数、清冷却和速度）、`PublishStatus()`（血量/刃数/回收 HUD 快照）。输入和伤害仅 Playing 时生效；GameManager 统一调用重置。
+公开只读属性：`Health Health`、`int BladesInHand`、`int MaxBlades`、`Vector2 AimDirection`。公开方法：`bool TryThrow()`（状态/数量/间隔/引用允许时投掷）、`TakeDamage(DamageInfo info)`、`ResetForNewRun()`（归还自身刃、恢复 Awake 记录的位置/初始 HP 与刃数、清冷却和速度）、`PublishStatus()`（血量、刃数、回收和悬停充能的 HUD 快照）。输入和伤害仅 Playing 时生效；GameManager 统一调用重置。
 
 M2 新增只读属性：`MoveSpeed`、`ThrowInterval`、`BladeDamage`、`FanThrowAvailable`、`FanThrowUnlocked`。新增公开方法：
 
@@ -179,7 +193,7 @@ RemainingEnemies = 待生成 + 存活；只有计划全部生成且本刷怪器�
 
 场景挂一个 DropTable 单例，放在始终启用的管理物体。公开 `static DropTable Instance`、只读 `float CurrentCoinMultiplier`，以及 `void Drop(Vector2 position, EnemyType type)`；EnemyBase 死亡自动调用一次，前端不要再次发奖励。
 
-拖 `Coin Prefab` / `Health Prefab`，两种预制体都按下节配置 Pickup。字段默认：Rusher/Guard/Brute 基础金币 3/4/10（REVIEW_M2 调整）；Extra Pickup Chance 0.15；Low Health Threshold 0.4；Low Health Weight Multiplier 3；Perfect Wave Coin Multiplier 1.5。已序列化旧值 2 的组件需前端改为 3。
+拖 `Coin Prefab` / `Health Prefab`，两种预制体都按下节配置 Pickup。字段默认：Rusher/Guard/Brute 基础金币 3/4/10；Extra Pickup Chance 0.15；Low Health Threshold 0.4；Low Health Weight Multiplier 3；Perfect Wave Coin Multiplier 1.5。已序列化旧值 2 的组件需前端改为 3。
 
 策划案未定的可调值：额外金币 1、血包回血 25、金币/血包基础权重各 1。额外掉落先抽 15% 概率，再按权重选种类；血量严格低于 40% 时血包权重乘 3，所以额外拾取物中血包占比由 50% 变为 75%。金币金额乘当前倍率后取整。
 
@@ -264,7 +278,7 @@ HitStop 公开 `static HitStop Instance`、`Stop(float duration)`。仅 Playing 
 单独创建始终启用的 AudioManager 根对象（不要和其他场景管理器共用根对象），脚本 DontDestroyOnLoad。`Sound Effects` 数组每项选 id 并拖 AudioClip，`Music Clip` 拖 BGM；可选 `Music Source` 放在同一持久根或其子物体。未指定时自动创建 BGM Source，另自动创建默认 12 个可复用 2D SFX AudioSource。不用手动添加 SFX Source；场景摄像机保留一个 AudioListener。缺任何片段时对应播放安全跳过。
 
 ```csharp
-public enum SfxId { Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick, EmptyAmmo, RecallBlocked, BladePickup, BossLaserCharge, BossLaserPulse, BossDash, BossVolley, BossTargetLock }
+public enum SfxId { Throw, Hit, Recall, EnemyDie, PlayerHurt, Explosion, Coin, Purchase, UIClick, EmptyAmmo, RecallBlocked, BladePickup, BossLaserCharge, BossLaserPulse, BossDash, BossVolley, BossTargetLock, UltLeap, UltRelease }
 public static AudioManager Instance { get; }
 public void PlaySfx(SfxId id, float pitchJitter = 0.1f);
 public void PlayMusic();
@@ -280,15 +294,16 @@ MasterVolume 限 0..1，写 AudioListener.volume 和 PlayerPrefs 的 `NightShift
 
 ## 自动验证与编译
 
-最近一次验证结果见 `Docs/BACKEND_LOG.md` 文末。只有本项目编辑器关闭后才串行运行以下命令。Play Mode 验证会创建临时内存物体，结束后关闭它自己启动的批处理编辑器。`M1Verification.Run()` 至 `M5Verification.Run()` 均为 Editor 专用、仅接受 batchmode 的测试入口，不挂组件，不进入玩家构建。编辑器打开时通过 Unity MCP 或编辑器 Console 检查编译结果。
+待独立工作树空闲时串行运行以下命令，主项目的编辑器可保持打开。Play Mode 验证会创建临时内存物体，结束后关闭它自己启动的批处理编辑器。`M1Verification.Run()` 至 `M6Verification.Run()` 均为 Editor 专用、仅接受 batchmode 的测试入口，不挂组件，不进入玩家构建。编辑器打开时通过 Unity MCP 或编辑器 Console 检查编译结果。
 
 ```powershell
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -quit -projectPath 'F:\UCSC\CMPM125\GameplayProject1' -logFile 'F:\UCSC\CMPM125\GameplayProject1\Logs\compile.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\GameplayProject1' -executeMethod M1Verification.Run -logFile 'F:\UCSC\CMPM125\GameplayProject1\Logs\m1-verification.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\GameplayProject1' -executeMethod M2Verification.Run -logFile 'F:\UCSC\CMPM125\GameplayProject1\Logs\m2-verification.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\GameplayProject1' -executeMethod M3Verification.Run -logFile 'F:\UCSC\CMPM125\GameplayProject1\Logs\m3-verification.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\GameplayProject1' -executeMethod M4Verification.Run -logFile 'F:\UCSC\CMPM125\GameplayProject1\Logs\m4-verification.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\GameplayProject1' -executeMethod M5Verification.Run -logFile 'F:\UCSC\CMPM125\GameplayProject1\Logs\m5-verification.log'
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -quit -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\compile.log'
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M1Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m1-verification.log'
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M2Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m2-verification.log'
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M3Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m3-verification.log'
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M4Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m4-verification.log'
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M5Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m5-verification.log'
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M6Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m6-verification.log'
 ```
 
-五条 Play Mode 验证命令不要加 `-quit`，否则会在跨帧检查完成前退出。以退出码 0 和对应日志中的 `M1_VERIFY PASS` 至 `M5_VERIFY PASS` 判断测试通过；失败/超时退出 1。测试使用普通游戏时间验证计时逻辑，同时使用非缩放时间监视暂停与超时。测试从对应 START 标记起捕获所有 Error/Exception/Assert，不屏蔽游戏错误。M1–M3 覆盖早期系统回归，M4 覆盖反馈/暂停/金币事件，M5 覆盖扇形和 Brute；这些脚本不能代替正式场景七晚通关与 UI/音画试玩。
+六条 Play Mode 验证命令不要加 `-quit`，否则会在跨帧检查完成前退出。以退出码 0 和对应日志中的 `M1_VERIFY PASS` 至 `M6_VERIFY PASS` 判断测试通过；失败/超时退出 1。测试使用普通游戏时间验证计时逻辑，同时使用非缩放时间监视暂停与超时。测试从对应 START 标记起捕获所有 Error/Exception/Assert，不屏蔽游戏错误。M1–M3 覆盖早期系统回归，M4 覆盖反馈/暂停/金币事件，M5 覆盖扇形和 Brute，M6 覆盖悬停与中断恢复；这些脚本不能代替正式场景七晚通关与 UI/音画试玩。

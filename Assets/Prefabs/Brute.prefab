@@ -1,5 +1,97 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1657938289340615279
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 301131012736340673}
+  - component: {fileID: 284895421494603011}
+  m_Layer: 0
+  m_Name: Emissive
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &301131012736340673
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1657938289340615279}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3627863616191036607}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &284895421494603011
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1657938289340615279}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 1
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 75b9665aa883a1141b5200cc2b1415bb, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1.5, y: 1.5}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &3615686338234984943
 GameObject:
   m_ObjectHideFlags: 0
@@ -144,10 +236,11 @@ Transform:
   m_GameObject: {fileID: 4528016741070742004}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 301131012736340673}
   m_Father: {fileID: 902992482554085981}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &6018242628134635725
@@ -176,7 +269,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -199,7 +292,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 93778f1bbd3a2e04bbafd9e16279e6f7, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 98bc60163a4fed644824aa025b75f861, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -268,7 +361,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -291,8 +384,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 1a9cf2b3ad4c7ea40b5850fc3b1023d6, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: f52a8864f2735314dae2b924eb14bf50, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.3529412}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -422,7 +515,16 @@ MonoBehaviour:
   contactDamage: 20
   contactKnockback: 6
   bossMaxHP: 1200
-  bossScale: 1.65
+  bossColliderMultiplier: 1.65
+  bossPhaseSprites:
+  - {fileID: 21300000, guid: 07323ede91258a449bb6214fc0c6ff7e, type: 3}
+  - {fileID: 21300000, guid: 77f4a75c3694e1549a0db7bb7de9ec1a, type: 3}
+  - {fileID: 21300000, guid: 52f98f8b099beef46b8b9c91861f4b5e, type: 3}
+  bossPhaseEmissives:
+  - {fileID: 21300000, guid: 3a3739a0c866cd548a0182a18d4bfee4, type: 3}
+  - {fileID: 21300000, guid: 9ef672d8f697b8646bd8139104c3746b, type: 3}
+  - {fileID: 21300000, guid: 335eaf63a559d2b44b8f6ad8ef58c491, type: 3}
+  beamMaterial: {fileID: 2100000, guid: d5169d2eccb74b3eb54f384f05f05d17, type: 2}
   slamRadius: 4
   bossAttackRange: 14
   beamHalfWidth: 0.2
@@ -431,10 +533,17 @@ MonoBehaviour:
   bossChargeSpeed: 15
   bombardRadius: 1.8
   bossRecovery: 0.6
-  aimColor: {r: 1, g: 0.26, b: 0.12, a: 1}
-  laserColor: {r: 1, g: 0.28, b: 0.06, a: 1}
+  laserOriginOffset: {x: -0.0036, y: 0.0405}
+  phaseEyeOffsets:
+  - {x: 0, y: 0}
+  - {x: 0.012, y: 0.0428}
+  - {x: 0.0023, y: 0.0154}
+  phase1LaserColor: {r: 0.12, g: 0.6, b: 1, a: 1}
+  phase2LaserColor: {r: 1, g: 0.82, b: 0.1, a: 1}
+  phase3LaserColor: {r: 1, g: 0.12, b: 0.18, a: 1}
   laserGlowScale: 1.3
   chargeWarningColor: {r: 1, g: 0.73, b: 0.16, a: 1}
+  chargeWarningWidthScale: 0.55
 --- !u!114 &6887294373984890748
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -447,6 +556,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0bf4874d27cb324eb23f92fa12d1f77, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterVisual
+  emissiveRenderer: {fileID: 284895421494603011}
+  hoverSprite: {fileID: 0}
+  hoverEmissive: {fileID: 0}
+  hoverFeather: {fileID: 0}
+  hoverOutlineMaterial: {fileID: 0}
+  featherRingRadius: 0.72
+  featherRingCount: 8
   body: {fileID: 3627863616191036607}
   bodySprite: {fileID: 6018242628134635725}
   flipFromVelocity: 1

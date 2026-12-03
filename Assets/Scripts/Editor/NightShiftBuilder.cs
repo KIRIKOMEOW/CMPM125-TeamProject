@@ -23,19 +23,22 @@ public static partial class NightShiftBuilder
     [MenuItem("Night Shift/Generate Art Only")]
     public static void GenerateArtOnly()
     {
-        sprites = PixelArt.GenerateAll();
-
-        AssetDatabase.SaveAssets();
-        AssetDatabase.Refresh();
-
-        Debug.Log(
-            "Night Shift: art assets regenerated successfully. " +
-            "Scene and prefabs remain unchanged."
-        );
+        ShowRetiredMenu();
     }
-    
+
     [MenuItem("Night Shift/Build Everything")]
     public static void BuildEverything()
+    {
+        ShowRetiredMenu();
+    }
+
+    private static void ShowRetiredMenu()
+    {
+        EditorUtility.DisplayDialog("Night Shift", "The legacy generator is retired. Edit the authored scene and artwork directly.", "OK");
+    }
+
+    // Kept as a record of the configuration used by the original scene.
+    private static void BuildLegacyScene()
     {
         Directory.CreateDirectory(PrefabFolder);
         Directory.CreateDirectory(MaterialFolder);

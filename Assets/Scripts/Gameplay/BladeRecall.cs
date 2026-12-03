@@ -29,7 +29,7 @@ public class BladeRecall : MonoBehaviour
     public bool TryRecall()
     {
         if (GameManager.Instance == null || GameManager.Instance.State != GameState.Playing
-            || player == null || player.Health.IsDead) return false;
+            || player == null || player.Health.IsDead || player.IsHovering) return false;
         if (CooldownRemaining > 0f)
         {
             AudioManager.Instance?.PlaySfx(SfxId.RecallBlocked, 0f);

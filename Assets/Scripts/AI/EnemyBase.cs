@@ -196,6 +196,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable, IPoolable
         if (SpawnId != dyingSpawnId || !spawned)
             return;
 
+        GetComponent<CharacterVisual>()?.ShowCorpse();
         Died?.Invoke(this, dyingSpawnId);
         if (SpawnId != dyingSpawnId || !spawned)
             return;

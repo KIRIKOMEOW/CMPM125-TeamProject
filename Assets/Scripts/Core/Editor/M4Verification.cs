@@ -153,7 +153,7 @@ public static class M4Verification
             while (Time.frameCount < frame) yield return null;
             Vector3 offset = cameraObject.transform.localPosition - basePosition;
             Assert(OnPixel(offset.x) && OnPixel(offset.y) && Mathf.Abs(offset.z) < 0.0001f,
-                "Shake displacement stays on a one-thirty-second-unit grid, even while paused.");
+                "Shake displacement stays on a one-forty-eighth-unit grid, even while paused.");
             rig.transform.position = new Vector3(5f, 7f, 0f);
             GameFeel.Enabled = false;
             Assert(Vector3.Distance(cameraObject.transform.localPosition, basePosition) < 0.0001f
@@ -248,7 +248,7 @@ public static class M4Verification
         }
     }
 
-    private static bool OnPixel(float value) => Mathf.Abs(value * 32f - Mathf.Round(value * 32f)) < 0.0001f;
+    private static bool OnPixel(float value) => Mathf.Abs(value * 48f - Mathf.Round(value * 48f)) < 0.0001f;
     private static void SetField(object target, string name, object value) => target.GetType()
         .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
     private static void Call(object target, string name, object value) => target.GetType()
