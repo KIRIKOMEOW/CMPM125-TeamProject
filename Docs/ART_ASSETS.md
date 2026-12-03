@@ -17,7 +17,7 @@
 | `Props/` | `console`、`workbench` 各 144×72；`tool_cabinet`、`pillar`、`pallet` 各 72×72 | 机房和安保区的监控台、维修台与工具柜，承重柱及装卸托盘。监控屏独立发光。 |
 | `Props/` | `security_barrier` 384×48、`loading_platform` 576×48、`vent` 96×48、`cable_run` 48×48、`traffic_cone` 21×27 | 安保栏与红色警示灯、装卸平台、十处刷怪通风口、机柜线槽及路锥。 |
 
-这 27 项底图与 16 张亮部图来自会话 ImageGen 的 108 个候选。6 倍放大的四选一比较图可在[候选图目录](ArtDirection/progress/candidates/)中查看。每项的提示词、参考图、筛选编号、导出文件和发光色可查[生产清单](../Tools/ArtPipeline/assets.json)。
+这 27 项底图与 16 张亮部图来自会话 ImageGen 的 108 个候选。每项的提示词、参考图、筛选编号、导出文件和发光色可查[生产清单](../Tools/ArtPipeline/assets.json)。
 
 ## 代码绘制的资产
 
@@ -27,7 +27,6 @@
 | `Sprites48/Environment/` | `wall_front` 提供顶面和朝下立面、灯具、管道、卷帘门、侧门和墙号；`wall_top` 用于侧墙等顶面。 |
 | `Sprites48/Environment/` | `floor_hazard`、`floor_arrow`、`floor_label`、`lane_dash`、`parking_outline`、`tire_marks`、`spill`、`service_pad`、`crack`，用于警示线、箭头编号、车道和物流痕迹。 |
 | `Sprites48/Environment/` | `label_{storage,server,loading,security,exit}_{en,zh}` 是双语区域名和出口牌。英文使用原仓库的 5×7 字模，中文使用微软雅黑 UI，翻译来源为 `Loc.cs`。 |
-| `Sprites48/Environment/` | `pool_cookie` 是 192×192 的分档 Bayer 灯形，供 Environmental Lighting 的 39 个 Sprite Light 使用。 |
 | `Sprites48/Environment/` | `aim` 9×9、`marker` 24×24、`pixel` 3×3，以及 `contact_shadow` 6×6、`shadow` 36×12、`shadow_big` 60×18，分别用于瞄准、调试标记、粒子与占地阴影。 |
 | `Sprites48/HUD/` | 17 张图标与进度部件。心、羽刃、回收、悬停、金币、敌人、月与日为 13×13。5 个日程格状态为 14×7，2 个充能格状态为 8×7，血量与回收填充条分别为 2×6、2×5。 |
 
@@ -42,18 +41,8 @@
 
 ## 原像素图的去向
 
-基线 `bd68660` 的 `Assets/Art/Sprites/` 含 83 个 PNG。最终 47 张原图及其 GUID 保存在 [Legacy 归档](../Assets/Art/Legacy/)，36 张继续使用的旧菜单绘制资源留在[原目录](../Assets/Art/Sprites/)，包括按钮三态、勾选与滑杆、面板九宫格、商店升级图标、教学页进度点、结算图标及菜单光晕。未引用的原图随原 GUID 移入 `Assets/Art/Legacy/`，原黑暗叠层着色器也保存在该目录。可以按同名文件比对替换前后的角色、子弹、敌人、道具、区域标识和地面。旧仓库货架名为 `storage_shelf`，其现役素材名为 `pallet_rack`。
-
-[旧角色／道具图集](ArtAudit/sheet_characters_items.png)、[旧环境图集](ArtAudit/sheet_environment.png)、[旧 UI 图集](ArtAudit/sheet_ui.png)与[旧仓库实机截图](ArtAudit/ingame_warehouse.png)保留了基线的视觉参照。
+基线 `bd68660` 的旧美术已在清理时删除，需要对比可从该提交取回。`Assets/Art/Sprites/` 里留下的是仍在使用的旧菜单绘制资源，包括按钮三态、勾选与滑杆、面板九宫格、商店升级图标、教学页进度点、结算图标及菜单光晕。旧仓库货架名为 `storage_shelf`，其现役素材名为 `pallet_rack`。
 
 ## 查找与验证
 
-在 Unity 的 Project 窗口以 `t:Sprite` 加文件名检索，再从 SpriteRenderer 或 UI Image 的 Sprite 字段反查所属物体。Boss 和主角的姿势切换通过各自组件的序列化字段接线。旧菜单 `Build Everything` 和 `Generate Art Only` 已停用。
-
-从工作树根目录执行以下检查，可分别复核资产像素和关卡几何。
-
-```powershell
-python Tools/ArtPipeline/validate.py
-python Tools/ArtPipeline/verify_scene.py --base bd68660
-```
-
+在 Unity 的 Project 窗口以 `t:Sprite` 加文件名检索，再从 SpriteRenderer 或 UI Image 的 Sprite 字段反查所属物体。Boss 和主角的姿势切换通过各自组件的序列化字段接线。

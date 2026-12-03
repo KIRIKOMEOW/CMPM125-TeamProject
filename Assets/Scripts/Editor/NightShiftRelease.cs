@@ -59,13 +59,15 @@ public static class NightShiftRelease
         if (!Application.isBatchMode) throw new InvalidOperationException("Use the batch release build.");
         if (!BuildPipeline.IsBuildTargetSupported(BuildPipeline.GetBuildTargetGroup(target), target))
             throw new NotSupportedException($"Install {target} support for this Unity version.");
-        string path = ArtCheckpoint.Argument("-releaseOut");
+        string[] args = Environment.GetCommandLineArgs();
+        int at = Array.IndexOf(args, "-releaseOut");
+        string path = at >= 0 && at + 1 < args.Length ? args[at + 1] : null;
         if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path))
             throw new ArgumentException("Expected an absolute player output path after -releaseOut.");
         if (PlayerSettings.productName != "Night Shift" || PlayerSettings.companyName != "Night Shift Team")
             throw new InvalidOperationException("Run NightShiftRelease.Configure first.");
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
-            scenes = new[] { WarehouseRenderingMigration.ScenePath },
+            scenes = new[] { "Assets/Scenes/NightShift.unity" },
             target = target,
             locationPathName = path,
             options = BuildOptions.StrictMode

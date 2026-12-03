@@ -292,18 +292,18 @@ MasterVolume 限 0..1，写 AudioListener.volume 和 PlayerPrefs 的 `NightShift
 
 `Boss Attack Volume` 控制五种 Boss 专用提示。未指定片段时，AudioManager 在初始化时合成并缓存原创声音。在 `Sound Effects` 中添加对应的 Boss ID 和 Clip 即可覆盖默认声音。
 
-## 自动验证与编译
+## 编译与发布构建
 
-待独立工作树空闲时串行运行以下命令，主项目的编辑器可保持打开。Play Mode 验证会创建临时内存物体，结束后关闭它自己启动的批处理编辑器。`M1Verification.Run()` 至 `M6Verification.Run()` 均为 Editor 专用、仅接受 batchmode 的测试入口，不挂组件，不进入玩家构建。编辑器打开时通过 Unity MCP 或编辑器 Console 检查编译结果。
+先关掉打开本项目的 Unity 编辑器，再在项目根目录运行。编译检查：
 
 ```powershell
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -quit -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\compile.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M1Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m1-verification.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M2Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m2-verification.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M3Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m3-verification.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M4Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m4-verification.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M5Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m5-verification.log'
-& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -projectPath 'F:\UCSC\CMPM125\NightShift-ArtOverhaul' -executeMethod M6Verification.Run -logFile 'F:\UCSC\CMPM125\NightShift-ArtOverhaul\Logs\m6-verification.log'
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -quit -projectPath . -logFile Logs\compile.log
 ```
 
-六条 Play Mode 验证命令不要加 `-quit`，否则会在跨帧检查完成前退出。以退出码 0 和对应日志中的 `M1_VERIFY PASS` 至 `M6_VERIFY PASS` 判断测试通过；失败/超时退出 1。测试使用普通游戏时间验证计时逻辑，同时使用非缩放时间监视暂停与超时。测试从对应 START 标记起捕获所有 Error/Exception/Assert，不屏蔽游戏错误。M1–M3 覆盖早期系统回归，M4 覆盖反馈/暂停/金币事件，M5 覆盖扇形和 Brute，M6 覆盖悬停与中断恢复；这些脚本不能代替正式场景七晚通关与 UI/音画试玩。
+发布构建先运行 `NightShiftRelease.Configure`，它会写入产品名、图标和 itch 的 WebGL 模板。之后再构建 Windows 或 WebGL，`-releaseOut` 必须是绝对路径：
+
+```powershell
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -quit -projectPath . -executeMethod NightShiftRelease.Configure -logFile Logs\release-configure.log
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -quit -projectPath . -buildTarget Win64 -executeMethod NightShiftRelease.Windows -releaseOut 'F:\UCSC\CMPM125\NightShift-Release\Windows\NightShift.exe' -logFile Logs\release-windows.log
+& 'E:\Unity\6000.6.4f1\Editor\Unity.exe' -batchmode -quit -projectPath . -buildTarget WebGL -executeMethod NightShiftRelease.Web -releaseOut 'F:\UCSC\CMPM125\NightShift-Release\WebGL' -logFile Logs\release-web.log
+```

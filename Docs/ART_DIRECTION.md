@@ -4,7 +4,6 @@
 
 - 可视化说明页：<https://claude.ai/artifact/VcwAER9SVJKbS1EfypXV5d>
 - 预览图和调色板文件：`Docs/ArtDirection/`
-- 生成预览图的脚本：`Docs/ArtDirection/tools/`
 - 旧美术清单：`Docs/ART_ASSETS.md`
 
 ## 1. 已定决策
@@ -141,7 +140,6 @@
 注意：
 - 动画帧是 AI 最弱的环节，先定单帧设计，再定动画做法。
 - 如果上 Steam，商店页要声明使用了 AI 生成内容。
-- 菜单 **Night Shift → Generate Art Only / Build Everything** 会覆盖 `Assets/Art/Sprites`。换美术前要先停用这两个菜单，或者把新素材放到别的文件夹。
 
 ## 10. 还没设计的部分
 
