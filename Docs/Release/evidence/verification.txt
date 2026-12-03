@@ -1,0 +1,64 @@
+Night Shift 1.0.0 | source d21b43b | Unity 6000.6.4f1
+
+RELEASE_ICONS  128
+RELEASE_ICONS Standalone 1024,512,256,128,64,48,32,16
+RELEASE_SETTINGS company=Night Shift Team product=Night Shift splash=False
+RELEASE_BUILD StandaloneWindows64 Succeeded errors=0 warnings=0 bytes=117997996 options=ForceOptimizeScriptCompilation, Il2CPP, CompressTextures, StripDebugSymbols, ShaderLivelinkSupport, StrictMode
+RELEASE_BUILD WebGL Succeeded errors=0 warnings=0 bytes=16372593 options=ForceOptimizeScriptCompilation, Il2CPP, CompressTextures, StripDebugSymbols, ShaderLivelinkSupport, StrictMode
+M1_VERIFY PASS: pool, health, restart/menu reset, resume click guard, wave delay/shop/victory, enemy death, blade piercing/recall/root/cooldown/walls.
+M2_VERIFY PASS: upgrades, prices/caps/reset, pickups/adaptive drops, spawn budgets/safety/pause/death counts, tier gates and shop income.
+M3_VERIFY PASS: Guard perception/states/shooting, projectile cover/pooling, blade impulses/anchors, crate reset, barrel damage/force/chain/respawn.
+M4_VERIFY PASS: realtime freeze/state ownership, pixel shake, feel/flash cancellation, null-safe audio/volume and pickup-only coin events.
+M5_VERIFY PASS: fan unlock/ammo/cooldown/input/recall, Brute health/speed/knockback/windup/pause/root/cover/pool reset.
+M6_VERIFY PASS: charge, untargetability, contact exclusions, projectile passage, seven-feather recall/root, pause, wave, reset, death, moving takeoff, airborne steering, volley origin, moving landing, ordinary kills, boss hits per blade leg and no hover-volley self-charge.
+M7_VERIFY PASS: all clip frames and pivots, synchronized layers, scaled pause, reverse run, spawn reset, synchronous drops/kill/return, corpse lifetime, player death and restart.
+M8_VERIFY PASS
+
+baseline-artui.log
+ART_UI_VERIFY FAIL System.InvalidOperationException: English UI Canvas/HUD/Hover Ready [BLADE HITS BOSS +1] Only 10 of 18 characters fit in 100 × 19 at 2.00x
+Chinese UI Canvas/HUD/Hover Ready [普通羽刃命中首领 +1] Only 8 of 11 characters fit in 100 × 19 at 2.00x
+
+ArtUiVerification.Run.log
+ART_UI_VERIFY FAIL System.InvalidOperationException: English UI Canvas/HUD/Hover Ready [BLADE HITS BOSS +1] Only 10 of 18 characters fit in 100 × 19 at 2.00x
+Chinese UI Canvas/HUD/Hover Ready [普通羽刃命中首领 +1] Only 8 of 11 characters fit in 100 × 19 at 2.00x
+
+Windows interaction, temporary QA extraction
+WINDOW_PROBE ready
+WINDOW_PROBE inspect MainMenu Windowed 1280x720 viewport (x:0.00, y:0.00, width:1280.00, height:720.00) world 20x11.25
+WINDOW_PROBE clicked Options
+WINDOW_PROBE click 316 339 MainMenu Windowed 1280x720 viewport (x:0.00, y:0.00, width:1280.00, height:720.00) world 20x11.25
+WINDOW_PROBE clicked English
+WINDOW_PROBE click 393 326 MainMenu Windowed 1280x720 viewport (x:0.00, y:0.00, width:1280.00, height:720.00) world 20x11.25
+WINDOW_PROBE clicked Back
+WINDOW_PROBE click 480 420 MainMenu Windowed 1280x720 viewport (x:0.00, y:0.00, width:1280.00, height:720.00) world 20x11.25
+WINDOW_PROBE clicked Start
+WINDOW_PROBE click 315 248 Playing Windowed 1280x720 viewport (x:0.00, y:0.00, width:1280.00, height:720.00) world 20x11.25
+WINDOW_PROBE inspect Playing Windowed 1600x900 viewport (x:0.00, y:0.00, width:1600.00, height:900.00) world 20x11.25
+WINDOW_PROBE inspect Playing Windowed 1280x960 viewport (x:0.00, y:120.00, width:1280.00, height:720.00) world 20x11.25
+WINDOW_PROBE inspect Playing Windowed 2400x1000 viewport (x:311.00, y:0.00, width:1777.78, height:1000.00) world 19.9975x11.25
+WINDOW_PROBE inspect Playing Windowed 800x600 viewport (x:0.00, y:75.00, width:800.00, height:450.00) world 20x11.25
+WINDOW_PROBE inspect Playing Windowed 640x360 viewport (x:0.00, y:0.00, width:640.00, height:360.00) world 20x11.25
+WINDOW_PROBE pause Paused Windowed 640x360 viewport (x:0.00, y:0.00, width:640.00, height:360.00) world 20x11.25
+WINDOW_PROBE clicked Options
+WINDOW_PROBE click 480 296 Paused Windowed 640x360 viewport (x:0.00, y:0.00, width:640.00, height:360.00) world 20x11.25
+WINDOW_PROBE clicked Display Mode
+WINDOW_PROBE click 568 366 Paused Windowed 640x360 viewport (x:0.00, y:0.00, width:640.00, height:360.00) world 20x11.25
+WINDOW_PROBE clicked Display Mode
+WINDOW_PROBE click 568 366 Paused FullScreenWindow 2560x1440 viewport (x:0.00, y:0.00, width:2560.00, height:1440.00) world 20x11.25
+WINDOW_PROBE clicked Chinese
+WINDOW_PROBE click 565 325 Paused Windowed 640x360 viewport (x:0.00, y:0.00, width:640.00, height:360.00) world 20x11.25
+WINDOW_PROBE clicked English
+WINDOW_PROBE click 392 325 Paused FullScreenWindow 2560x1440 viewport (x:0.00, y:0.00, width:2560.00, height:1440.00) world 20x11.25
+WINDOW_PROBE inspect Paused Windowed 640x360 viewport (x:0.00, y:0.00, width:640.00, height:360.00) world 20x11.25
+
+Clean ZIP, silent runtime
+Prelaunch Night Shift master volume = 0 verified
+Clean native player: elapsed 65.01500000000124 exit 0
+Player-clean-65s.log: no exceptions, assertions or fatal errors.
+
+Web ZIP, Chrome localhost
+WEB_SMOKE PASS: screenshots saved; no page, Unity, console or HTTP errors
+
+ZIP bytes and SHA-256
+NightShift-Windows-x64 186 42697291 cf54e0dac270012d98a9d4b7bd2bfa8999897792d45c467a1440dd80e7176ed8
+NightShift-WebGL 5 16013492 d0333e3a83cf679d6725611249a59a8cdc646c63a165a538a5a3963d08663abd
