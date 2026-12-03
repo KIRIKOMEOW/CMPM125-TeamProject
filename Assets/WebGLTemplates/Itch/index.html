@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Night Shift</title>
+  <style>
+    html, body { height: 100%; margin: 0; background: #0b0a12; color: #fff6dc; }
+    body { display: grid; place-items: center; font-family: system-ui, sans-serif; }
+    canvas { display: block; width: min(100vw, 177.7778vh); height: auto; aspect-ratio: 16 / 9; outline: none; }
+    #status { position: absolute; text-align: center; max-width: 90vw; }
+    progress { display: block; accent-color: #f7ad45; margin: .65em auto; width: 12em; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="0" aria-label="Night Shift"></canvas>
+  <div id="status" role="status">Loading Night Shift<progress id="progress" max="1"></progress></div>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const canvas = document.getElementById("unity-canvas");
+    const status = document.getElementById("status");
+    const progress = document.getElementById("progress");
+    createUnityInstance(canvas, {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      devicePixelRatio: 1
+    }, value => { progress.value = value; }).then((unityInstance) => {
+      status.remove();
+      canvas.focus();
+    }).catch(error => { status.textContent = String(error); });
+  </script>
+</body>
+</html>
