@@ -1,3 +1,5 @@
+![Kestrel](icon-256.png)
+
 # Night Shift
 
 ## English
@@ -16,9 +18,9 @@ Play Kestrel on the night shift in a warehouse where the vents keep opening. Rea
 | Toggle flashlight | F |
 | Pause | Esc |
 
-While hovering, Kestrel rises above the floor, releases seven blades, and lands. Recall those blades to cut a path back through the room. The Windows version supports English and Simplified Chinese. Play the browser version in English. For Chinese text, download the Windows build.
+While hovering, Kestrel rises above the floor, releases seven blades, and lands. Recall those blades to cut a path back through the room. Play in English or Simplified Chinese on Windows and in the browser. Use the language button in the main menu.
 
-**Credits** · KIRIKOMEOW and Weichen Sun. Please verify the credits (请核对署名).
+**Credits** · Zhizhuo Xu (gameplay, audio and art) · Weichen Sun (boss battles and environment design).
 
 Made for UCSC CMPM 125, Fall 2026. Character, enemy, and prop sprites started as image-model artwork and received pixel-by-pixel cleanup. The environments were drawn in code, and the sound effects were synthesized procedurally. AI-assisted development also contributed code and copy.
 
@@ -38,12 +40,8 @@ Made for UCSC CMPM 125, Fall 2026. Character, enemy, and prop sprites started as
 | 开关手电 | F |
 | 暂停 | Esc |
 
-悬停时，Kestrel 会腾空、撒出七根羽刃，再落回地面。落地后可以回收这些羽刃。Windows 版可在主菜单切换英文和简体中文。网页版请使用英文；需要中文界面时请下载 Windows 版。
+悬停时，Kestrel 会腾空、撒出七根羽刃，再落回地面。落地后可以回收这些羽刃。Windows 版与网页版均可在主菜单切换英文和简体中文。
 
-**致谢** · KIRIKOMEOW、Weichen Sun（请核对署名）。
+**制作人员** · Zhizhuo Xu（玩法、音频、美术）和 Weichen Sun（Boss 战与场景设计）。
 
 UCSC CMPM 125，2026 年秋季课程作品。角色、敌人和道具的精灵由图像模型生成，随后进行逐像素清理与修整。环境贴图由代码绘制，音效由程序合成。项目代码和文案的制作亦有 AI 辅助。
-
-## itch.io 披露设置（发布者填写）
-
-在 **Generative AI disclosure** 选择 **Yes**，标注 **Graphics / Visual assets**、**Code** 和 **Text & Dialog**。音效采用程序合成，本次素材记录中没有生成式音频。作者核对署名后，可删去页面上的校对提示。[itch.io 披露说明](https://itch.io/t/4309690/generative-ai-disclosure-tagging)

@@ -1,13 +1,45 @@
-# Night Shift 上传清单
+# Night Shift 发布清单
 
-由项目负责人在 itch.io 创建草稿，先核对 KIRIKOMEOW 和 Weichen Sun 的署名。
+登录 itch.io，打开本清单所在的 `itch-upload` 文件夹。两个 ZIP 原样上传。
 
-1. 新建项目，标题填 **Night Shift**，分类选 **Games**。同时提供浏览器版和 Windows 版时，**Kind of project** 选 **HTML**。
-2. 上传 `NightShift-WebGL.zip`，勾 **This file will be played in the browser**。ZIP 根目录应能看到 `index.html` 和 `Build/`。嵌入方式选 **Embed in page**，画布宽 **960**、高 **540**，打开 **Fullscreen button**，保留点击启动。
-3. 上传 `NightShift-Windows-x64.zip` 作为可下载文件，选择 **Windows**，显示名可写 **Windows x64**。下载后解压全部内容，在同一目录运行 `NightShift.exe`。
-4. 两个 ZIP 在仓库外的 `F:/UCSC/CMPM125/NightShift-Release/`。若仅发布 Windows 版本，页面类型改为 **Downloadable**，只执行 Windows 文件的设置。
-5. 将 [cover.png](cover.png) 放进 **Cover image**。在 **Screenshots** 按编号上传 [五张 1080p 截图](screenshots/)。将[三刃回收](gifs/combo.gif)和[悬停](gifs/hover.gif)作为动图加入截图库，或在 **Description** 对应玩法段落中插入动图。若 HTML 页面隐藏截图库，可在 **Edit theme** 的布局设置中显示截图栏。
-6. 将 [page.md](page.md) 的英文和中文两节复制到简介，首句可用作 **Short description**。按最后一节填写生成式 AI 披露。核对课程信息、操作说明与署名，移除“请核对署名”的编辑提示后保存草稿。
-7. 网页预览使用英文，简体中文使用 Windows 版。若网页版误切到中文导致按钮文字消失，点击右上角 **EN** 即可恢复。请保留页面中这项平台说明。在草稿预览中启动游戏，点击 **Start Shift**；检查鼠标瞄准、F 手电、全屏按钮与 Windows 下载。确认无误后，由项目负责人选择页面可见性并发布。
+## 创建项目
 
-[itch.io HTML5 上传与嵌入说明](https://itch.io/docs/creators/html5) · [itch.io 页面素材说明](https://itch.io/docs/creators/design) · [AI 披露字段说明](https://itch.io/t/4309690/generative-ai-disclosure-tagging)
+1. 打开 **Dashboard**，点击 **Create new project**。
+2. 在 **Title** 输入 `Night Shift`。
+3. 在 **Project URL** 保留系统给出的可用地址。
+4. 在 **Short description or tagline** 粘贴下面这句话。
+
+   Five feather blades go out. The dangerous part is when they come back.
+
+5. 在 **Classification** 选 **Games**。
+6. 在 **Kind of project** 选 **HTML**。
+7. 在 **Release status** 选 **Released**。
+8. 在 **Pricing** 选 **No payments**，课程作品可免费游玩。
+
+## 上传游戏
+
+9. 在 **Uploads** 拖入 `NightShift-WebGL.zip`。
+10. 在这份文件旁勾选 **This file will be played in the browser**。
+11. 在嵌入选项选 **Embed in page**。
+12. 将 **Viewport dimensions** 设为宽 **960**、高 **540**。
+13. 勾选 **Fullscreen button**，保留点击启动。
+14. 在 **Uploads** 拖入 `NightShift-Windows-x64.zip`。
+15. 将这份下载标记为 **Windows**，显示名称填 `Night Shift — Windows x64`。
+
+## 填写页面
+
+16. 在 **Cover image** 上传 `cover.png`（630 × 500）。
+17. 在 **Screenshots** 按 01 至 05 的顺序拖入 `screenshots` 中的五张 PNG。
+18. 接着拖入 `gifs/combo.gif` 和 `gifs/hover.gif`。如果编辑器把动图放在简介中，则用简介的插图工具把两张 GIF 放在操作说明下。
+19. 打开 `page.md` 的 Markdown 预览，从 **Night Shift** 标题开始，复制到最后一句中文披露，粘贴到 **Description**。英文和中文操作表、两位制作人员的署名都在其中。
+20. 将光标放到简介最前面，点击工具栏的插入图片按钮，上传本文件夹的 `icon-256.png`。预览里应能看到 Kestrel 头像。若需要高分辨率图，可使用 `icon-512.png`。
+21. 在 **Genre** 选 **Action**。
+22. 在 **Generative AI disclosure** 选 **Yes**。
+23. 在披露分类中勾选 **Graphics**、**Code** 和 **Text & Dialog**。音效由程序合成。
+24. 将 **Visibility & access** 暂设为 **Draft**，点击 **Save & view page** 保存草稿。
+25. 在预览中点击运行，试一下右上角中文切换、**开始值班** 和网页全屏按钮。检查 Windows 下载项、页首头像、封面、截图和署名。
+26. 可选：如需共同管理，由负责人进入项目的编辑或管理页面，在管理员或合作者设置中填写 Weichen Sun 提供的 itch 用户名并保存。入口名称以当时界面为准。
+27. 返回 **Edit project**，在 **Visibility & access** 选 **Public**。
+28. 由项目负责人点击页面底部的保存或发布按钮，然后用未登录窗口打开项目地址，确认课程观众可直接游玩。
+
+[itch.io HTML 游戏上传说明](https://itch.io/docs/creators/html5) · [页面素材](https://itch.io/docs/creators/design) · [AI 披露字段](https://itch.io/t/4309690/generative-ai-disclosure-tagging) · [可见性](https://itch.io/docs/creators/access-control)
